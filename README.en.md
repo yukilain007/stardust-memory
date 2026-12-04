@@ -112,6 +112,7 @@ That's just our choice. What shape your nebula takes, which sky it hangs in, whi
 
 - Plain HTML + JS with [Three.js r128](https://threejs.org/) from a CDN. Edit, refresh, done.
 - Colors, particle counts and tree height are constants near the top of each file (comments are in Chinese).
+- If "reduce motion" is turned on in the system settings, both pages slow down on their own: twinkling, drifting, auto-rotation and meteors run at about a third of the speed, shape changes ease over more slowly, photos fade in and cross-fade to the back instead of flipping, and the yearly replay plays slower. The speed factor `MS` sits just above the `const ctl` line.
 - Any static host works: GitHub Pages, Cloudflare Pages and so on (as long as it's free and non-commercial). The photo edition is safe to publish (photos stay in each visitor's own browser); if you publish the memory edition, leave your own `stars.json` out.
 
 ## Credits

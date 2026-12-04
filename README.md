@@ -108,6 +108,7 @@ python3 tools/ob2stars.py /path/to/buckets -o stars.json
 
 - 全部是原生 HTML + JS，[Three.js r128](https://threejs.org/)（CDN）。改完刷新就生效。
 - 颜色、粒子数量、树的高度都在文件开头附近的常量里，注释是中文的。
+- 系统里开了「减少动态效果」的话，两个页面都会自动放慢：闪烁、飘动、自转、流星约慢到三分之一，形态切换慢慢过渡，照片改成淡入、正反面交叠而不是翻转，年度回放也放慢。动画常量 `MS` 在 `const ctl` 那行上面。
 - 部署到 GitHub Pages、Cloudflare Pages 之类的静态托管都可以（不收费、不商用的前提下）。照片版可以放心公开（照片在每个访客自己的浏览器里）；记忆版公开部署时别带自己的 `stars.json`。
 
 ## 致谢

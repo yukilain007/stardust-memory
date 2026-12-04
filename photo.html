@@ -69,6 +69,15 @@ html.film #c{position:fixed;inset:auto}
 #hcur.hot{width:44px;height:44px;margin:-22px 0 0 -22px}
 @media (max-width:700px){#hand{width:150px;right:10px;bottom:auto;top:12px}#hand .hv{width:150px;height:112px}#hand .hg{display:none}}
 @media (max-width:600px){button.b{font-size:12px;padding:7px 11px}}
+/* 减弱动态效果（系统里开了「减少动态效果」）：照片不弹出、不翻转，改成柔和淡入，正反面慢慢交叠 */
+@media (prefers-reduced-motion:reduce){
+  #card{animation:fadeIn .7s ease-out;transform:none!important;transition:none}
+  @keyframes fadeIn{from{opacity:0}}
+  .face{transition:opacity .7s ease}
+  .back{transform:none;opacity:0;pointer-events:none}
+  #card.flip .front{opacity:0;pointer-events:none}
+  #card.flip .back{opacity:1;pointer-events:auto}
+}
 </style>
 </head>
 <body>
@@ -126,14 +135,18 @@ DB.del=id=>{DB.mem=DB.mem.filter(x=>x.id!==id);if(DB.db)try{DB.db.transaction('p
 // ---------- three ----------
 const cv=$('#c');
 // ?film = 竖屏影片模式（1080×1920，星尘聚成树的一段动画）；?film&rec 逐帧 POST 到本地 /frame，配合自己的录制脚本合成视频
-const QS=new URLSearchParams(location.search);{const to=(QS.get('to')||'').trim().slice(0,16);if(to)document.getElementById('kTo').textContent='✦ for '+to+' · winter 2026 ✦'}
+const QS=new URLSearchParams(location.search);{const d=new Date(),wy=d.getMonth()<2?d.getFullYear()-1:d.getFullYear();   // 1、2 月还算去年的冬天
+  const to=(QS.get('to')||'').trim().slice(0,16);document.getElementById('kTo').textContent=to?'✦ for '+to+' · winter '+wy+' ✦':'✦ winter '+wy+' ✦'}
 const FILM=QS.has('film'),REC=QS.has('rec'),FW=1080,FH=1920;
 if(FILM)document.documentElement.classList.add('film');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false,preserveDrawingBuffer:FILM});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x050302);
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x050302,.028);
 const cam=new THREE.PerspectiveCamera(42,1,.1,200);cam.position.set(0,1.2,22);
-const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.enablePan=false;ctl.minDistance=8;ctl.maxDistance=34;ctl.target.set(0,1.3,0);ctl.autoRotate=true;ctl.autoRotateSpeed=.55;
+// 减弱动态效果：系统开了「减少动态效果」时，闪烁、飘动、自转、流星都放慢到约三分之一，形态切换慢慢过渡；不是直接全关
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)');let MS=RMQ.matches?.35:1;
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.enablePan=false;ctl.minDistance=8;ctl.maxDistance=34;ctl.target.set(0,1.3,0);ctl.autoRotate=true;ctl.autoRotateSpeed=.55*MS;
+{const f=e=>{const k=e.matches?.35:1;ctl.autoRotateSpeed*=k/MS;MS=k};RMQ.addEventListener?RMQ.addEventListener('change',f):RMQ.addListener(f)}
 function fit(){if(FILM){R.setPixelRatio(1);R.setSize(FW,FH,false);const k=Math.min(innerWidth/FW,innerHeight/FH);cv.style.width=FW*k+'px';cv.style.height=FH*k+'px';cv.style.left=(innerWidth-FW*k)/2+'px';cv.style.top=(innerHeight-FH*k)/2+'px';cam.aspect=FW/FH;cam.fov=52;cam.updateProjectionMatrix();return}
   const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?62:40;cam.updateProjectionMatrix()}
 addEventListener('resize',fit);fit();
@@ -381,7 +394,7 @@ let target=0,mix=0,showPhotos=true;
 let shape=1,shapeT=1;
 function setMode(m){target=m==='dust'?1:0;if(m!=='dust')shapeT=m==='neb'?1:0;
   $('#bTree').classList.toggle('on',m==='tree');$('#bDust').classList.toggle('on',m==='dust');
-  $('#mode').textContent=m==='dust'?'STARDUST MODE':m==='neb'?'ORION NEBULA · M42':'TREE MODE';ctl.autoRotateSpeed=m==='dust'?.18:m==='neb'?.25:.55}
+  $('#mode').textContent=m==='dust'?'STARDUST MODE':m==='neb'?'ORION NEBULA · M42':'TREE MODE';ctl.autoRotateSpeed=(m==='dust'?.18:m==='neb'?.25:.55)*MS}
 $('#bTree').onclick=()=>setMode('tree');$('#bDust').onclick=()=>setMode('dust');
 shape=shapeT=0;U.uShape.value=0;setMode('tree');   // 分享版只有树和星尘，没有星云
 $('#bHide').onclick=()=>{showPhotos=!showPhotos;cardGroup.visible=showPhotos;$('#bHide').textContent=showPhotos?'◐ 隐藏照片':'◑ 显示照片';$('#bHide').classList.toggle('on',!showPhotos)};
@@ -464,10 +477,10 @@ $('#mMusic').onclick=()=>$('#mfile').click();
 $('#mfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;setMusic(false);userAudio=new Audio(URL.createObjectURL(f));userAudio.loop=true;setMusic(true);toast('换成你的音乐了（刷新后回到音乐盒）')};
 
 // ---------- 动画 ----------
-const clock=new THREE.Clock();
-function loop(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
-  mix+=(target-mix)*Math.min(1,dt*1.1);U.uMix.value=mix;U.uTime.value=t;
-  shape+=(shapeT-shape)*Math.min(1,dt*.9);U.uShape.value=shape;
+const clock=new THREE.Clock();let tm=0;   // tm：画面里的时间，减弱动态效果时走得慢
+function loop(){const dt=Math.min(clock.getDelta(),.05),TS=MS<1?.45:1,t=(tm+=dt*MS);
+  mix+=(target-mix)*Math.min(1,dt*1.1*TS);U.uMix.value=mix;U.uTime.value=t;
+  shape+=(shapeT-shape)*Math.min(1,dt*.9*TS);U.uShape.value=shape;
   star.material.opacity=(1-mix*.85)*(1-shape);gas.forEach(sp=>{sp.material.opacity=shape*(1-mix)*sp.userData.k*(.85+.15*Math.sin(t*.4+sp.userData.p))});trap.forEach((sp,i)=>{sp.material.opacity=shape*(1-mix)*sp.userData.k;sp.scale.setScalar(.9+.12*Math.sin(t*1.6+i*1.7))});
   gifts.visible=shape<.97;gifts.scale.setScalar(1-shape*.99);star.scale.setScalar(2.1+Math.sin(t*2)*.12);
   gifts.children.forEach((b,i)=>{b.position.y=BASE+b.children[0].geometry.parameters.width*.3+mix*Math.sin(t*.8+i)*.25});
