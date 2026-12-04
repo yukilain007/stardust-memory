@@ -1,0 +1,4 @@
+# 你的记忆导出文件：里面是记忆原文，千万别提交
+stars.json
+*.stars.json
+.DS_Store

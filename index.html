@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stardust Memory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#e8c98a;--gold2:#b89a63;--ink:#efe3cc;--dim:#9c8d74;--line:rgba(232,201,138,.28)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 30%,#1a1208 0%,#050302 70%);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB",system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 20px}
+.k{font-size:11px;letter-spacing:.4em;color:var(--gold2);text-transform:uppercase}
+h1{font-family:"Cormorant Garamond",serif;font-weight:400;font-size:clamp(38px,7vw,64px);margin:10px 0 6px;letter-spacing:.02em}
+h1 em{color:var(--gold);font-style:normal}
+p.s{color:var(--dim);font-size:14px;margin:0 0 36px;text-align:center;line-height:1.7}
+.row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;max-width:820px}
+a.card{display:block;width:min(360px,90vw);padding:26px 24px;border:1px solid var(--line);border-radius:18px;background:rgba(20,13,6,.55);color:inherit;text-decoration:none;transition:transform .25s,border-color .25s,box-shadow .25s}
+a.card:hover{transform:translateY(-3px);border-color:var(--gold2);box-shadow:0 10px 40px rgba(232,201,138,.12)}
+.card .t{font-family:"Cormorant Garamond",serif;font-size:28px;color:var(--gold)}
+.card .z{font-size:16px;margin:4px 0 12px}
+.card .d{font-size:13px;line-height:1.75;color:var(--dim)}
+footer{margin-top:40px;font-size:12px;color:var(--dim);text-align:center;line-height:1.8}
+footer a{color:var(--gold2)}
+.dots{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 20%,#fff8 50%,transparent),radial-gradient(1px 1px at 80% 12%,#fff6 50%,transparent),radial-gradient(1.5px 1.5px at 62% 74%,#ffe9b088 50%,transparent),radial-gradient(1px 1px at 30% 86%,#fff5 50%,transparent),radial-gradient(1px 1px at 90% 60%,#fff6 50%,transparent);z-index:-1}
+</style>
+</head>
+<body>
+<div class="dots"></div>
+<div class="k">✦ stardust memory ✦</div>
+<h1>Stardust <em>Memory</em></h1>
+<p class="s">把照片挂上粒子圣诞树，或者把记忆点成一片星云。<br>都在你自己的浏览器里，不上传任何东西。</p>
+<div class="row">
+  <a class="card" href="photo.html">
+    <div class="t">Photo Tree</div>
+    <div class="z">照片圣诞树 · 手势版</div>
+    <div class="d">上传照片挂到粒子树上，点开翻面写故事。电脑上打开「✋ 手势」，握拳聚树、张手散开、捏一下打开照片。雪夜小镇、极光、摇滚版 Jingle Bells 音乐盒。</div>
+  </a>
+  <a class="card" href="memory.html">
+    <div class="t">Memory Nebula</div>
+    <div class="z">记忆星云 · 接 Ombre Brain</div>
+    <div class="d">每条记忆是一颗星：按日期诞生，按重要度发亮，按情绪变色。可以聚成猎户座大星云、圣诞树，或者看一整年的年度回放。没接记忆库也能先看示例。</div>
+  </a>
+</div>
+<footer>链接后面加 <code>?to=名字</code>，标题上方就会写上名字。<br>源码和用法见 README。</footer>
+</body>
+</html>

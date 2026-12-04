@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stardust Christmas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#e7c27a;--gold2:#b8894a;--ink:#f3e6cc;--dim:#a8957a;--panel:rgba(30,20,10,.72);--line:rgba(231,194,122,.28)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050302;color:var(--ink);font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;display:block;touch-action:none}
+header{position:fixed;top:calc(env(safe-area-inset-top) + 18px);left:0;right:0;text-align:center;pointer-events:none}
+header .k{font-size:10px;letter-spacing:.42em;color:var(--gold2);text-transform:uppercase}
+header h1{margin:4px 0 2px;font-family:"Cormorant Garamond",serif;font-weight:400;font-size:clamp(30px,5.4vw,52px);letter-spacing:.02em;color:#ddd3c2}
+header h1 em{font-style:normal;color:var(--gold)}
+header p{margin:0;font-size:12px;color:var(--dim);letter-spacing:.14em}
+#bar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button.b{border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:.2s}
+button.b:hover{border-color:var(--gold)}
+button.b.on{background:linear-gradient(180deg,#c99a52,#9c6f33);color:#1d1206;border-color:#e7c27a}
+#hint{font-size:11px;color:var(--dim);text-align:center;letter-spacing:.06em}
+#mode{text-align:center;font-size:10px;letter-spacing:.4em;color:var(--gold2);pointer-events:none;transition:opacity .4s}
+/* 放大的照片：正面照片，背面写故事 */
+#view{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,2,1,.55);perspective:1400px;z-index:5}
+#view.show{display:flex}
+#card{position:relative;width:min(78vw,360px);aspect-ratio:4/5.3;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1);cursor:pointer;animation:pop .45s cubic-bezier(.2,.8,.25,1.15)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;background:linear-gradient(160deg,#4a3320,#2c1d10);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(231,194,122,.25) inset;padding:14px 14px 0;display:flex;flex-direction:column}
+.face img{width:100%;aspect-ratio:1/1.05;object-fit:cover;border-radius:2px;background:#1a1109}
+.face .cap{flex:1;display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px;color:#e9d6b2}
+.back{transform:rotateY(180deg);padding:22px}
+.back .t{font-size:10px;letter-spacing:.35em;color:var(--gold2);text-align:center;margin-bottom:12px}
+.back input{background:transparent;border:0;border-bottom:1px solid var(--line);color:#f1e2c4;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:20px;text-align:center;padding:4px;margin-bottom:12px;outline:none}
+.back textarea{flex:1;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:4px;color:var(--ink);font-size:15px;line-height:1.7;padding:12px;resize:none;outline:none;font-family:inherit}
+.back .s{font-size:11px;color:var(--dim);text-align:center;padding:10px 0 14px}
+#vhint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 24px);left:0;right:0;text-align:center;font-size:12px;color:var(--dim)}
+/* 管理照片 */
+#mgr{position:fixed;inset:0;display:none;background:rgba(4,2,1,.7);z-index:6;align-items:center;justify-content:center;padding:16px}
+#mgr.show{display:flex}
+#mgr .box{width:min(560px,100%);max-height:80vh;overflow:auto;background:#1b120a;border:1px solid var(--line);border-radius:14px;padding:18px}
+#mgr h3{margin:0 0 4px;font-weight:500;font-size:16px}
+#mgr .sub{font-size:12px;color:var(--dim);margin-bottom:14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+#grid .it{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+#grid img{width:100%;height:100%;object-fit:cover}
+#grid .x{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;cursor:pointer}
+#grid .ph{display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:12px;text-align:center;padding:8px}
+#mgr .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+html.film header,html.film #bar,html.film #mode{display:none!important}
+html.film #c{position:fixed;inset:auto}
+#toast{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+/* 12-04 手势：右下角小镜子 + 食指光标 */
+#hand{position:fixed;right:16px;bottom:16px;z-index:30;width:220px;display:none;font-size:11.5px;line-height:1.7;color:var(--dim)}
+#hand.on{display:block}
+#hand .hv{position:relative;width:220px;height:165px;border-radius:14px;overflow:hidden;border:1px solid rgba(240,210,150,.25);background:#000;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#hv{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.55}
+#hc{position:absolute;inset:0;width:100%;height:100%}
+#hl{position:absolute;left:0;right:0;bottom:6px;text-align:center;color:#f3dca8;font-size:13px;letter-spacing:.08em;text-shadow:0 1px 6px #000}
+#hand .hg{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(10,8,5,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#hand .hg b{display:inline-block;width:20px;font-weight:400}
+#hcur{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;z-index:25;pointer-events:none;display:none;
+  background:radial-gradient(circle,rgba(255,240,205,.95) 0 18%,rgba(255,206,120,.45) 40%,rgba(255,190,100,0) 70%);transition:width .15s,height .15s,margin .15s}
+#hcur.on{display:block}
+#hcur.hot{width:44px;height:44px;margin:-22px 0 0 -22px}
+@media (max-width:700px){#hand{width:150px;right:10px;bottom:auto;top:12px}#hand .hv{width:150px;height:112px}#hand .hg{display:none}}
+@media (max-width:600px){button.b{font-size:12px;padding:7px 11px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header>
+  <div class="k" id="kTo">✦ winter 2026 ✦</div>
+  <h1>Stardust <em>Christmas</em></h1>
+  <p>把今年的照片挂到树上</p>
+</header>
+<div id="bar">
+  <div id="mode">TREE MODE</div>
+  <div class="row">
+    <button class="b" id="bTree">✦ 聚成一棵树</button>
+    <button class="b" id="bDust">✧ 散成星尘</button>
+    <button class="b" id="bHide">◐ 隐藏照片</button>
+    <button class="b" id="bMgr">▤ 管理照片</button>
+    <button class="b" id="bUp">＋ 上传照片</button>
+    <button class="b" id="bMusic">♪ 音乐盒</button>
+    <button class="b" id="bHand">✋ 手势</button>
+  </div>
+  <div id="hint">拖动旋转 · 双指/滚轮缩放 · 点照片放大，再点翻到背面写故事 · 点空白处返回 · 电脑上可以开「✋ 手势」隔空玩</div>
+</div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<input type="file" id="mfile" accept="audio/*" hidden>
+
+<div id="view"><div id="card">
+  <div class="face front"><img id="vImg" alt=""><div class="cap" id="vCap"></div></div>
+  <div class="face back"><div class="t">THE STORY BEHIND</div><input id="vCapIn" maxlength="28" placeholder="给它起个小标题"><textarea id="vStory" placeholder="这张照片背后发生了什么……"></textarea><div class="s">自动保存在这台设备上 · 再点一下翻回去</div></div>
+</div><div id="vhint">点照片翻面 · 点空白处返回</div></div>
+
+<div id="mgr"><div class="box">
+  <h3>管理照片</h3>
+  <div class="sub">照片只存在这台设备的浏览器里，不会上传到任何地方。最多挂 36 张。</div>
+  <div id="grid"></div>
+  <div class="foot"><button class="b" id="mUp">＋ 上传照片</button><button class="b" id="mMusic">♫ 换成自己的音乐</button><button class="b on" id="mClose">好了</button></div>
+</div></div>
+<div id="toast"></div>
+<div id="hand"><div class="hv"><video id="hv" playsinline muted></video><canvas id="hc" width="220" height="165"></canvas><div id="hl"></div></div>
+  <div class="hg"><b>🖐</b> 张开手：散成星尘 / 关掉照片<br><b>✊</b> 握拳：聚成一棵树<br><b>👋</b> 张开或握拳左右挪：转树<br><b>☝</b> 食指指照片，<b>🤏</b> 捏一下打开</div></div>
+<div id="hcur"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+
+// ---------- 存照片：IndexedDB，打不开就只放内存 ----------
+const DB={db:null,mem:[]};
+DB.open=()=>new Promise(res=>{try{const r=indexedDB.open('stardust-xmas',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>{DB.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}});
+DB.all=()=>new Promise(res=>{if(!DB.db)return res(DB.mem.slice());try{const q=DB.db.transaction('p').objectStore('p').getAll();q.onsuccess=()=>res(q.result.sort((a,b)=>a.id-b.id));q.onerror=()=>res([])}catch(e){res(DB.mem.slice())}});
+DB.put=o=>{if(!DB.db){const i=DB.mem.findIndex(x=>x.id===o.id);i<0?DB.mem.push(o):DB.mem[i]=o;return}try{DB.db.transaction('p','readwrite').objectStore('p').put(o)}catch(e){}};
+DB.del=id=>{DB.mem=DB.mem.filter(x=>x.id!==id);if(DB.db)try{DB.db.transaction('p','readwrite').objectStore('p').delete(id)}catch(e){}};
+
+// ---------- three ----------
+const cv=$('#c');
+// ?film = 竖屏影片模式（1080×1920，星尘聚成树的一段动画）；?film&rec 逐帧 POST 到本地 /frame，配合自己的录制脚本合成视频
+const QS=new URLSearchParams(location.search);{const to=(QS.get('to')||'').trim().slice(0,16);if(to)document.getElementById('kTo').textContent='✦ for '+to+' · winter 2026 ✦'}
+const FILM=QS.has('film'),REC=QS.has('rec'),FW=1080,FH=1920;
+if(FILM)document.documentElement.classList.add('film');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false,preserveDrawingBuffer:FILM});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x050302);
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x050302,.028);
+const cam=new THREE.PerspectiveCamera(42,1,.1,200);cam.position.set(0,1.2,22);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.enablePan=false;ctl.minDistance=8;ctl.maxDistance=34;ctl.target.set(0,1.3,0);ctl.autoRotate=true;ctl.autoRotateSpeed=.55;
+function fit(){if(FILM){R.setPixelRatio(1);R.setSize(FW,FH,false);const k=Math.min(innerWidth/FW,innerHeight/FH);cv.style.width=FW*k+'px';cv.style.height=FH*k+'px';cv.style.left=(innerWidth-FW*k)/2+'px';cv.style.top=(innerHeight-FH*k)/2+'px';cam.aspect=FW/FH;cam.fov=52;cam.updateProjectionMatrix();return}
+  const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?62:40;cam.updateProjectionMatrix()}
+addEventListener('resize',fit);fit();
+// 12-04 极光：几条会飘的光帘，底边亮绿、往上褪成紫粉，竖向有细光柱；加法混合，压在所有东西下面
+const AU={uT:{value:0},uAz:{value:0},uRes:{value:new THREE.Vector2(1,1)},uA:{value:1.05}};let AZp=null;
+const aurora=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:AU,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:'void main(){gl_Position=vec4(position.xy,1.,1.);}',
+  fragmentShader:`uniform float uT,uAz,uA;uniform vec2 uRes;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
+void main(){vec2 uv=gl_FragCoord.xy/uRes;float x=uv.x*uRes.x/uRes.y+uAz,y=uv.y;vec3 c=vec3(0.);
+  for(int k=0;k<3;k++){float fk=float(k);
+    float yc=.6+fk*.08+.09*sin(x*(1.1+fk*.5)+uT*.07+fk*2.1)+.04*sin(x*3.7-uT*.11+fk)+.12*(fb(vec2(x*.7+fk*3.,uT*.04))-.5);
+    float d=y-yc,band=exp(-max(d,0.)*(4.+fk*1.5))*exp(-max(-d,0.)*45.)*(1.+.8*exp(-max(d,0.)*30.));
+    float r0=fb(vec2(x*22.+fk*7.,uT*.22+fk*4.)),ray=.25+1.5*r0*r0;
+    float seg=smoothstep(.28,.62,fb(vec2(x*.85+fk*5.-uT*.025,fk*9.)));
+    vec3 lo=k==1?vec3(.2,.95,.85):vec3(.18,1.,.5),hi=k==2?vec3(.95,.4,.75):vec3(.55,.32,1.);
+    c+=mix(lo,hi,clamp(d*4.,0.,1.))*band*ray*seg*(.75-fk*.15);}
+  gl_FragColor=vec4(c*smoothstep(.36,.56,y)*uA,1.);}`}));
+aurora.frustumCulled=false;aurora.renderOrder=-100;scene.add(aurora);
+function auroraTick(t){AU.uT.value=t;R.getDrawingBufferSize(AU.uRes.value);
+  const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);if(AZp!==null){let da=az-AZp;if(da>Math.PI)da-=6.2832;if(da<-Math.PI)da+=6.2832;AU.uAz.value-=da*.9}AZp=az}
+
+const TURNS=FILM?4:6.5,H=9.6,BASE=-4.2,RAD=(FILM||innerWidth<innerHeight)?3.05:3.9;            // 树高、树底、树底半径
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function scatterPos(){return new THREE.Vector3(rnd(-11,11),rnd(-5.5,6.5),rnd(-7,6))}
+
+// 粒子：每颗都有「在树上」和「散开」两个位置，着色器里按 uMix 插值，每颗错开一点时间
+const N=FILM?16000:innerWidth<700?9000:11000;
+const pN=new Float32Array(N*3),cN=new Float32Array(N*3),pT=new Float32Array(N*3),pS=new Float32Array(N*3),col=new Float32Array(N*3),sz=new Float32Array(N),sd=new Float32Array(N),gG=new Float32Array(N).fill(-1);
+// 猎户座大星云 M42：亮核 + 两片弯过来的翼 + 一道暗的「鱼嘴」，外圈泛玫瑰和青色
+const gau=()=>Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(Math.random()*6.2832);
+function nebula(){
+  for(;;){
+    if(Math.random()<.045){const r=Math.abs(gau())*.6,a=Math.random()*6.2832;return [Math.cos(a)*r,Math.sin(a)*r*.8+.9,gau()*.35,r]}
+    const a=Math.random()*6.2832;
+    const w=.06+Math.pow(Math.max(0,Math.cos(a-2.5)),1.4)+.75*Math.pow(Math.max(0,Math.cos(a+.75)),2)+.35*Math.pow(Math.max(0,Math.cos(a-.9)),3);
+    if(Math.random()*1.6>w) continue;
+    let r=(.6+(-Math.log(Math.random()+1e-9))*2.6*(.5+w*.8))*(1+.18*Math.sin(a*9+r0(a)));
+    if(r>10) continue;
+    if(Math.abs(a-.35)<.32 && r<2.6) continue;   // 鱼嘴：暗尘伸进亮区的那一道
+    const curl=r*.09;
+    const x=Math.cos(a+curl)*r*1.3,y=Math.sin(a+curl)*r*.9+.9,z=gau()*(.5+r*.2);
+    return [x,y,z,r]}
+}
+function r0(a){return Math.sin(a*3.7)*2}
+const NC=[[1,.95,.85],[1,.78,.62],[.98,.55,.5],[.92,.45,.55],[.55,.75,.78],[.4,.6,.7]];
+const C=[[1,.82,.46],[1,.92,.7],[.95,.68,.3],[1,.97,.88],[.85,.55,.22]];
+for(let i=0;i<N;i++){
+  let gt=-1,x,y,z,c=C[(Math.random()*C.length)|0],s=rnd(.5,1.4);
+  const r=Math.random();
+  if(r<.3){ // 螺旋灯带
+    const t=Math.random(),h=t*H,rad=RAD*(1-t)+.22,a=t*Math.PI*2*TURNS+rnd(-.05,.05);gt=t;
+    x=Math.cos(a)*rad;z=Math.sin(a)*rad;y=BASE+h+rnd(-.04,.04);s*=1.15;c=[1,.92,.66];
+  }else if(r<.9){ // 树体：靠近锥面的体积
+    const t=Math.pow(Math.random(),.85),h=t*H,rad=RAD*(1-t)*Math.sqrt(rnd(.35,1)),a=Math.random()*Math.PI*2;
+    x=Math.cos(a)*rad;z=Math.sin(a)*rad;y=BASE+h+rnd(-.08,.08);
+    if(Math.random()<.035){c=Math.random()<.5?[.95,.25,.22]:[.35,.8,.45];s*=1.8}
+  }else{ // 树底一圈光
+    const a=Math.random()*Math.PI*2,rad=Math.sqrt(Math.random())*5.2;
+    x=Math.cos(a)*rad;z=Math.sin(a)*rad;y=BASE-.15+rnd(-.05,.05);s*=.7;c=[.9,.62,.3];
+  }
+  {const n=nebula(),rr=n[3],ci=rr<1.1?0:rr<2.4?(Math.random()<.6?1:0):rr<4.2?(Math.random()<.55?2:1):rr<6.5?(Math.random()<.5?3:4):(Math.random()<.6?5:3);
+   pN.set([n[0],n[1],n[2]],i*3);cN.set(NC[ci],i*3);}
+  gG[i]=gt;pT.set([x,y,z],i*3);const q=scatterPos();pS.set([q.x,q.y,q.z],i*3);
+  col.set(c,i*3);sz[i]=s;sd[i]=Math.random();
+}
+const g=new THREE.BufferGeometry();
+g.setAttribute('position',new THREE.BufferAttribute(pT,3));g.setAttribute('aS',new THREE.BufferAttribute(pS,3));g.setAttribute('aN',new THREE.BufferAttribute(pN,3));g.setAttribute('aCN',new THREE.BufferAttribute(cN,3));
+g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aSize',new THREE.BufferAttribute(sz,1));g.setAttribute('aSeed',new THREE.BufferAttribute(sd,1));g.setAttribute('aG',new THREE.BufferAttribute(gG,1));
+const U={uBurst:{value:1},uVis:{value:1},uIgn:{value:-1},uBody:{value:1},uShape:{value:1},uMix:{value:0},uTime:{value:0},uPix:{value:FILM?2.7:R.getPixelRatio()}};
+const pts=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,
+vertexShader:`attribute vec3 aS,aN,aCN;attribute float aSize,aSeed,aG;uniform float uMix,uTime,uPix,uShape,uIgn,uBody,uVis,uBurst;varying vec3 vC;varying float vA;
+void main(){float m=smoothstep(0.,1.,clamp(uMix*1.5-aSeed*.5,0.,1.));
+vec3 d=vec3(sin(uTime*.31+aSeed*40.),cos(uTime*.27+aSeed*31.),sin(uTime*.23+aSeed*17.))*.35;
+float sh=smoothstep(0.,1.,clamp(uShape*1.5-aSeed*.5,0.,1.));
+vec3 base=mix(position,aN,sh);
+vec3 bc=vec3(0.,-3.7,0.);vec3 p=mix(base+d*.06*(1.+sh*2.),bc+(aS-bc)*uBurst+d*uBurst,m);
+vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+float lit=1.,head=0.;
+if(uIgn>-.5){ if(aG>=0.){lit=mix(.1,1.,smoothstep(uIgn+.004,uIgn-.012,aG));head=exp(-pow((aG-uIgn)/.01,2.));} else lit=uBody; }
+gl_PointSize=min(aSize*uPix*(44./-mv.z)*(1.+sh*.35)*(1.+.25*sin(uTime*2.3+aSeed*60.))*(1.+head*1.6),uPix*26.);
+vC=mix(mix(color,aCN,sh),vec3(1.,.97,.88),head*.6);vA=((.55+.45*sin(uTime*1.7+aSeed*90.))*lit+head*1.4)*uVis;}`,
+fragmentShader:`varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.0,d);a=a*a*1.4;gl_FragColor=vec4(vC*(1.+smoothstep(.18,0.,d)),a*vA);}`}));
+scene.add(pts);
+
+// 背景星尘，一直慢慢飘
+const BN=1600,bp=new Float32Array(BN*3);for(let i=0;i<BN;i++)bp.set([rnd(-40,40),rnd(-20,24),rnd(-40,10)],i*3);
+const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(bp,3));
+const bpts=new THREE.Points(bg,new THREE.PointsMaterial({size:.09,color:0xe8d6b0,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(bpts);
+
+// 顶上的星星：画在 canvas 上做成 sprite
+function starTex(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  const gr=x.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'rgba(255,235,180,1)');gr.addColorStop(.18,'rgba(255,205,120,.55)');gr.addColorStop(1,'rgba(255,180,80,0)');x.fillStyle=gr;x.fillRect(0,0,256,256);
+  x.translate(128,128);x.beginPath();for(let i=0;i<10;i++){const r=i%2?22:54,a=i/10*Math.PI*2-Math.PI/2;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fillStyle='#fff4d6';x.shadowColor='#ffd27a';x.shadowBlur=24;x.fill();
+  return new THREE.CanvasTexture(c)}
+const star=new THREE.Sprite(new THREE.SpriteMaterial({map:starTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+star.scale.set(2.2,2.2,1);star.position.set(0,BASE+H+.45,0);scene.add(star);
+// 星云里的气：几十团很淡的大光斑，只在星云形态出现
+const gasTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+const GC=[0xffd9a8,0xff9e8a,0xe0708a,0xd46a8c,0x6fa8b8,0x5a8fa8];
+const gas=[];for(let i=0;i<64;i++){const n=nebula(),rr=n[3],ci=rr<1.5?0:rr<3?1:rr<5?(Math.random()<.5?2:3):(Math.random()<.6?4:5);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:gasTex,color:GC[ci],transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));
+  const sc=rnd(2.5,5.5)*(rr<1.5?.8:1.2);sp.scale.set(sc*1.3,sc,1);sp.position.set(n[0],n[1],n[2]*.5-.5);sp.userData.k=rr<1.5?.1:rnd(.14,.26);sp.userData.p=Math.random()*6;scene.add(sp);gas.push(sp)}
+// 星云中心的四边形星团：四颗刚出生的亮星，以后留给钉住的核心记忆
+const trap=[[-.28,.12],[.22,.25],[.05,-.22],[.34,-.08]].map(([x,y],i)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:star.material.map,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));
+  sp.position.set(x*1.6,y*1.6+.9,.2);sp.userData.k=[.95,.75,.6,.55][i];scene.add(sp);return sp});
+
+// 树底的礼物盒
+scene.add(new THREE.AmbientLight(0xffe2b0,.55));const pl=new THREE.PointLight(0xffc670,1.4,30);pl.position.set(0,2,6);scene.add(pl);
+
+// ---------- 12-04 雪夜小镇：树后面一圈小房子（粒子描边、屋顶积雪、暖黄的窗）+ 雪地 + 远山 + 下雪。只在树形态出现 ----------
+const TW={p:[],c:[],s:[],f:[]};
+function tp(x,y,z,c,s,f){TW.p.push(x,y,z);TW.c.push(c[0],c[1],c[2]);TW.s.push(s);TW.f.push(f||0)}
+const C_WALL=[.46,.36,.28],C_SNOW=[.80,.86,1],C_WIN=[1,.66,.28],C_TREE=[.24,.42,.38];
+const BULB=[[1.3,.36,.28],[1.3,.95,.4],[.45,1.2,.55],[1.3,1.15,.95]];
+const townGlow=new THREE.Group();scene.add(townGlow);
+function glow(x,y,z,sc,col,op){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:gasTex,color:col,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:op,fog:false}));sp.position.set(x,y,z);sp.scale.set(sc,sc,1);sp.userData.k=op;townGlow.add(sp)}
+function frame(cx,cz){const r=Math.hypot(cx,cz),nx=-cx/r,nz=-cz/r,tx=-nz,tz=nx;   // u：沿房子正面，v：往上，w：朝树
+  return (u,v,w)=>[cx+tx*u+nx*w,BASE+v,cz+tz*u+nz*w]}
+function seg(L,a,b,step,c,s,j=0){const A=L(...a),B=L(...b),d=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),n=Math.max(2,Math.ceil(d/step));
+  for(let i=0;i<=n;i++){const t=i/n;tp(A[0]+(B[0]-A[0])*t+rnd(-j,j),A[1]+(B[1]-A[1])*t+rnd(-j,j),A[2]+(B[2]-A[2])*t+rnd(-j,j),c,s)}}
+function house(cx,cz,w,h,rf,d,church){
+  const L=frame(cx,cz),hw=w/2,hd=d/2,st=.16,j=.03;
+  for(const z of [hd,-hd]){seg(L,[-hw,0,z],[hw,0,z],st,C_WALL,.16,j);seg(L,[-hw,0,z],[-hw,h,z],st,C_WALL,.16,j);seg(L,[hw,0,z],[hw,h,z],st,C_WALL,.16,j);
+    seg(L,[-hw-.2,h,z],[0,h+rf,z],st*.8,C_WALL,.17,j);seg(L,[0,h+rf,z],[hw+.2,h,z],st*.8,C_WALL,.17,j)}
+  for(const u of [-hw,hw]) seg(L,[u,0,hd],[u,0,-hd],st,C_WALL,.15,j);
+  for(let i=0,n=w*h*8;i<n;i++){const q=L(rnd(-hw,hw),rnd(0,h),hd);tp(q[0],q[1],q[2],[.24,.17,.12],.14)}       // 正面稀稀地铺一层，让墙有个面
+  for(const sg of [-1,1]) for(let i=0,n=(hw+.2)*1.25*d*55;i<n;i++){           // 屋顶积雪：两面坡铺满白点，边上厚一点
+    const t=Math.pow(Math.random(),.8),z=rnd(-hd-.2,hd+.2),q=L(sg*(hw+.2)*(1-t),h+rf*t+.07+rnd(0,.06),z);
+    const b=.7+.3*Math.random();tp(q[0],q[1],q[2],[C_SNOW[0]*b,C_SNOW[1]*b,C_SNOW[2]*b],rnd(.13,.2),Math.random()<.08?2:0)}
+  for(let i=0,n=d*14;i<n;i++){const q=L(rnd(-.06,.06),h+rf+.1,rnd(-hd-.2,hd+.2));tp(q[0],q[1],q[2],C_SNOW,.2)}
+  const nw=church?1:(w>3.6?3:w>2.6?2:1);                                       // 窗：暖黄，偶尔有一扇不亮
+  for(let k=0;k<nw;k++){const u=nw===1?0:-hw*.55+k*(hw*1.1/(nw-1)),v=church?h*.62:h*.5,ww=church?.5:.55,wh=church?1.1:.62,lit=church||Math.random()<.95;
+    const col=lit?C_WIN:[.22,.26,.4];
+    for(let a=0;a<5;a++)for(let b=0;b<6;b++){const q=L(u-ww/2+ww*a/4,v-wh/2+wh*b/5,hd+.02);tp(q[0]+rnd(-.02,.02),q[1],q[2],col,lit?.28:.14,lit?1:0)}
+    if(lit){const q=L(u,v,hd+.3);glow(q[0],q[1],q[2],2.3,0xffb45a,.36)}}
+  // 屋檐挂彩灯串：沿正面两道坡和屋檐，红金绿暖白，一颗颗闪
+  for(const z of [hd+.05]){const pts=[[-hw-.2,h,z],[0,h+rf,z],[hw+.2,h,z]];
+    for(let k=0;k<2;k++){const A=L(...pts[k]),B=L(...pts[k+1]),n=Math.round(Math.hypot(B[0]-A[0],B[1]-A[1])/.42);
+      for(let i=0;i<=n;i++){const t=i/n,sag=-.12*Math.sin(t*Math.PI);tp(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t+sag-.08,A[2]+(B[2]-A[2])*t,BULB[(i+k)%4],.62,3)}}}
+  if(!church&&Math.random()<.85){const u=nw===2?0:hw*.5;{const c=L(u,1.35,hd+.04);for(let i=0;i<22;i++){const a=i/22*6.283;const q=L(u+Math.cos(a)*.2,1.35+Math.sin(a)*.2,hd+.04);tp(q[0],q[1],q[2],[.2,.5,.28],.18)}tp(c[0],c[1]-.2,c[2],[1,.2,.18],.24,1)}seg(L,[u-.3,0,hd],[u-.3,1.05,hd],.12,[.5,.36,.2],.15,.01);seg(L,[u+.3,0,hd],[u+.3,1.05,hd],.12,[.5,.36,.2],.15,.01);seg(L,[u-.3,1.05,hd],[u+.3,1.05,hd],.12,[.5,.36,.2],.15,.01)}
+  if(church){const sh=h+rf,sw=.55;                                              // 小教堂：尖塔
+    for(const z of [.35,-.35]){seg(L,[-sw,sh-.3,z],[0,sh+3.2,z],.13,C_WALL,.16,j);seg(L,[0,sh+3.2,z],[sw,sh-.3,z],.13,C_WALL,.16,j)}
+    seg(L,[0,sh+3.2,0],[0,sh+3.9,0],.1,C_WIN,.2);seg(L,[-.22,sh+3.62,0],[.22,sh+3.62,0],.1,C_WIN,.2);
+    const q=L(0,sh+3.7,0);glow(q[0],q[1],q[2],1.6,0xffd08a,.35)}
+  if(!church&&Math.random()<.5){const u=hw*.45*(Math.random()<.5?-1:1);seg(L,[u-.18,h+rf*.45,-.1],[u-.18,h+rf*.45+1,-.1],.13,C_WALL,.15,.02);seg(L,[u+.18,h+rf*.45,-.1],[u+.18,h+rf*.45+1,-.1],.13,C_WALL,.15,.02);
+    for(let i=0;i<20;i++){const q=L(u+rnd(-.2,.2),h+rf*.45+1.03,-.1+rnd(-.15,.15));tp(q[0],q[1],q[2],C_SNOW,.17)}}
+}
+function pine(x,z,hh){const L=frame(x,z);for(let k=0;k<3;k++){const y0=hh*(.18+k*.24),y1=y0+hh*.42,r=hh*(.34-k*.08);
+  for(let i=0,n=Math.round(r*hh*28);i<n;i++){const a=Math.random()*6.283,t=Math.random(),rr=r*(1-t)*Math.sqrt(Math.random());const q=L(Math.cos(a)*rr,y0+(y1-y0)*t,Math.sin(a)*rr);
+    const top=t>.82||Math.random()<.18;tp(q[0],q[1],q[2],top?C_SNOW:C_TREE,top?.16:.14)}
+    if(Math.random()<.5)for(let i=0;i<10;i++){const a=Math.random()*6.283,t=Math.random()*.8;const q=L(Math.cos(a)*r*(1-t)*.9,y0+(y1-y0)*t,Math.sin(a)*r*(1-t)*.9);tp(q[0],q[1],q[2],BULB[i%4],.45,3)}}
+  seg(L,[0,0,0],[0,hh*.2,0],.1,[.3,.22,.14],.14,.01)}
+// 摆房子：一圈在镜头绕的轨道外面（半径 25~34），后面密一点
+const HOUSES=[];
+for(let i=0;i<22;i++){const a=i/22*Math.PI*2+rnd(-.08,.08),back=Math.max(0,-Math.sin(a)),r=rnd(25,31)+(i%3)*1.6;HOUSES.push([Math.cos(a)*r,Math.sin(a)*r])}
+HOUSES.forEach(([x,z],i)=>house(x,z,rnd(2.6,4.4),rnd(2.2,3.4),rnd(1.3,2.1),rnd(2,2.8),i===16));
+for(let i=0;i<46;i++){const a=Math.random()*6.283,r=rnd(21,37);pine(Math.cos(a)*r,Math.sin(a)*r,rnd(2.2,4.2))}
+// 路灯：离树近一圈，暖光
+for(let i=0;i<8;i++){const a=i/8*6.283+.2,r=12.5,x=Math.cos(a)*r,z=Math.sin(a)*r;
+  for(let k=0;k<26;k++)tp(x,BASE+k*.12,z,[.3,.3,.36],.12);tp(x,BASE+3.2,z,[1,.8,.5],.5,1);glow(x,BASE+3.2,z,4.2,0xffc070,.5);
+  for(let k=0;k<160;k++){const rr=Math.sqrt(Math.random())*2.2,aa=Math.random()*6.283;tp(x+Math.cos(aa)*rr,BASE+.02,z+Math.sin(aa)*rr,[.75,.58,.36],.14)}}
+// 雪地：近处亮、远处淡，少数会闪
+for(let i=0,n=innerWidth<700&&!FILM?7000:11000;i<n;i++){const r=4+Math.pow(Math.random(),.7)*48,a=Math.random()*6.283,x=Math.cos(a)*r,z=Math.sin(a)*r;
+  const y=BASE+.25*Math.sin(x*.21+z*.13)+.2*Math.sin(z*.31-x*.07)-.15;const b=1.15*Math.max(.32,1-r/60);
+  tp(x,y,z,[.78*b+.06,.78*b+.06,.9*b+.08],rnd(.09,.16),Math.random()<.12?2:0)}
+// 远山：一条带雪的山脊线
+for(let i=0;i<1800;i++){const a=Math.random()*6.283,r=58+rnd(-1,1),ry=3.2+2.2*Math.sin(a*3+.7)+1.3*Math.sin(a*7.3)+.6*Math.sin(a*13);
+  const dn=Math.pow(Math.random(),2.2)*ry;tp(Math.cos(a)*r,BASE+ry-dn,Math.sin(a)*r,dn<.25?[.6,.66,.85]:[.13,.15,.25],dn<.25?.32:.26)}
+const tg=new THREE.BufferGeometry();
+tg.setAttribute('position',new THREE.Float32BufferAttribute(TW.p,3));tg.setAttribute('aCol',new THREE.Float32BufferAttribute(TW.c,3));
+tg.setAttribute('aSz',new THREE.Float32BufferAttribute(TW.s,1));tg.setAttribute('aF',new THREE.Float32BufferAttribute(TW.f,1));
+const TU={uTime:U.uTime,uPix:U.uPix,uTown:{value:0}};
+const town=new THREE.Points(tg,new THREE.ShaderMaterial({uniforms:TU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`attribute vec3 aCol;attribute float aSz;attribute float aF;uniform float uTime,uPix,uTown;varying vec3 vC;
+  void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float tw=1.;
+    if(aF>.5&&aF<1.5)tw=.85+.15*sin(uTime*(1.1+fract(position.x*7.3)*1.6)+position.z*3.);
+    if(aF>2.5)tw=.45+1.1*pow(.5+.5*sin(uTime*(1.6+fract(position.y*5.7)*1.4)+position.x*4.1+position.z*2.3),3.);
+    else if(aF>1.5)tw=.4+1.6*pow(.5+.5*sin(uTime*(.7+fract(position.x*13.1)*2.2)+position.z*9.),8.);
+    vC=aCol*tw*uTown;gl_PointSize=min(aSz*uPix*(240./-mv.z),9.*uPix);}`,
+  fragmentShader:`varying vec3 vC;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(vC*smoothstep(.5,.05,d),1.);}`}));
+scene.add(town);
+// 下雪：在 shader 里按时间往下落（录片子时也是确定的）
+const SN=FILM?5200:innerWidth<700?3200:4400,snp=new Float32Array(SN*3),sns=new Float32Array(SN);
+for(let i=0;i<SN;i++){snp.set([rnd(-30,30),rnd(0,24),rnd(-30,22)],i*3);sns[i]=Math.random()}
+const sng=new THREE.BufferGeometry();sng.setAttribute('position',new THREE.BufferAttribute(snp,3));sng.setAttribute('aSd',new THREE.BufferAttribute(sns,1));
+const snow=new THREE.Points(sng,new THREE.ShaderMaterial({uniforms:TU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`attribute float aSd;uniform float uTime,uPix,uTown;varying float vA;
+  void main(){vec3 p=position;float sp=.8+aSd*.9;p.y=${(BASE-1).toFixed(2)}+mod(p.y-uTime*sp,24.);p.x+=sin(uTime*.45+aSd*30.)*.6;p.z+=cos(uTime*.37+aSd*17.)*.4;
+    vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;vA=uTown*(.5+.5*aSd)*smoothstep(1.5,5.,-mv.z);gl_PointSize=min((.1+aSd*.14)*uPix*(240./-mv.z),6.*uPix);}`,
+  fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(vec3(.9,.94,1.)*vA*smoothstep(.5,.0,d),1.);}`}));
+scene.add(snow);
+function setTown(k){TU.uTown.value=k;town.visible=snow.visible=townGlow.visible=k>.01;townGlow.children.forEach(sp=>sp.material.opacity=sp.userData.k*k)}
+const gifts=new THREE.Group();scene.add(gifts);
+[[-3.4,1.1,1.4,.9,0xa8262a],[-2.3,.75,2.4,.7,0x1f6b3a],[-4.3,.6,.2,.6,0x1f6b3a],[3.1,1.0,1.5,.85,0x1f6b3a],[4.2,.7,.4,.65,0xa8262a],[2.2,.55,2.5,.55,0xa8262a]].forEach(([x,s,z,_,c],i)=>{
+  const b=new THREE.Group();const box=new THREE.Mesh(new THREE.BoxGeometry(s,s*.85,s),new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.1}));b.add(box);
+  const rm=new THREE.MeshStandardMaterial({color:0xe2b86a,roughness:.3,metalness:.7});
+  b.add(new THREE.Mesh(new THREE.BoxGeometry(s*1.01,s*.86,s*.14),rm));b.add(new THREE.Mesh(new THREE.BoxGeometry(s*.14,s*.86,s*1.01),rm));
+  const bow=new THREE.Mesh(new THREE.TorusGeometry(s*.16,s*.05,8,20),rm);bow.position.y=s*.47;b.add(bow);
+  b.scale.setScalar(.72);b.position.set(x*.9,BASE+s*.3,z);b.rotation.y=rnd(-.6,.6);gifts.add(b)});
+
+// ---------- 照片卡片 ----------
+const cards=[];const cardGroup=new THREE.Group();scene.add(cardGroup);
+const DEFAULT_CAPS=['first snow','a little memory','warm hands','late night walk','tiny joy','golden hour','good morning','we made it'];
+function placeholder(i){ // 还没传照片时挂的占位卡：暖色光斑
+  const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+  const hue=[28,36,18,44,10,32,24,40][i%8];const gr=x.createLinearGradient(0,0,512,512);gr.addColorStop(0,`hsl(${hue},45%,22%)`);gr.addColorStop(1,`hsl(${hue+12},55%,9%)`);x.fillStyle=gr;x.fillRect(0,0,512,512);
+  for(let k=0;k<26;k++){const r=rnd(14,70),px=rnd(0,512),py=rnd(0,512),gg=x.createRadialGradient(px,py,0,px,py,r);gg.addColorStop(0,`hsla(${hue+20},90%,75%,${rnd(.18,.5)})`);gg.addColorStop(1,'hsla(40,90%,70%,0)');x.fillStyle=gg;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+  x.fillStyle='rgba(255,236,200,.75)';x.font='italic 34px "Cormorant Garamond",serif';x.textAlign='center';x.fillText('your photo here',256,268);
+  return c.toDataURL('image/jpeg',.85)}
+function loadImg(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src})}
+function frameTex(im,cap){ // 照片装进棕色相框，下面写小标题
+  const W=400,Hh=520,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');
+  const gr=x.createLinearGradient(0,0,W,Hh);gr.addColorStop(0,'#4f3621');gr.addColorStop(1,'#2a1b0e');x.fillStyle=gr;x.fillRect(0,0,W,Hh);
+  x.strokeStyle='rgba(231,194,122,.45)';x.lineWidth=3;x.strokeRect(2,2,W-4,Hh-4);
+  const p=20,iw=W-p*2,ih=iw*1.05;
+  if(im){const s=Math.max(iw/im.width,ih/im.height),sw=iw/s,sh=ih/s;x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,p,p,iw,ih)}
+  x.fillStyle='#ead6b0';x.font='italic 30px "Cormorant Garamond",Georgia,serif';x.textAlign='center';x.fillText(cap||'',W/2,p+ih+(Hh-p-ih)/2+10);
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
+function nebSpot(i,n){ // 照片在星云的两片翼里
+  const a=(i%2?2.5:-.75)+((i*0.618)%1-.5)*1.6,r=2.2+((i*0.381)%1)*4.2;return new THREE.Vector3(Math.cos(a)*r*1.18,Math.sin(a)*r*.82+.9,rnd(-1.2,1.2))}
+function treeSpot(i,n){ // 照片在树上均匀绕一圈圈分布
+  const t=.08+.78*((i+.5)/n),a=i*2.399+.4,rad=RAD*(1-t)+.35;return new THREE.Vector3(Math.cos(a)*rad,BASE+t*H,Math.sin(a)*rad)}
+async function buildCards(){
+  cards.forEach(c=>{cardGroup.remove(c.mesh);c.mesh.material.map.dispose();c.mesh.material.dispose()});cards.length=0;
+  let list=await DB.all();const real=list.length>0;
+  if(!real)list=DEFAULT_CAPS.map((cap,i)=>({id:-1-i,data:placeholder(i),caption:cap,story:'',ph:true}));
+  const n=list.length;
+  for(let i=0;i<n;i++){const o=list[i],im=await loadImg(o.data);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1.3),new THREE.MeshBasicMaterial({map:frameTex(im,o.caption),transparent:true,side:THREE.DoubleSide,fog:true}));
+    const c={mesh:m,o,tree:treeSpot(i,n),neb:nebSpot(i,n),dust:scatterPos(),seed:Math.random()};c.dust.z=Math.min(c.dust.z,4);m.userData.c=c;cardGroup.add(m);cards.push(c)}
+}
+const raw=new THREE.Vector3();
+function updateCards(mix,t){
+  for(const c of cards){const m=Math.min(1,Math.max(0,mix*1.4-c.seed*.4)),e=m*m*(3-2*m);
+    const sh=shape,hb=new THREE.Vector3().lerpVectors(c.tree,c.neb,sh*sh*(3-2*sh));raw.lerpVectors(hb,c.dust,e);raw.y+=Math.sin(t*.5+c.seed*20)*.12*e;c.mesh.position.copy(raw);
+    const s=(.62+.9*e)*(c.hover?1.12:1);c.mesh.scale.setScalar(s);c.mesh.quaternion.copy(cam.quaternion)}
+}
+
+// ---------- 状态 ----------
+let target=0,mix=0,showPhotos=true;
+// 三种形态：星云（平时）/ 树（12 月默认）/ 星尘
+let shape=1,shapeT=1;
+function setMode(m){target=m==='dust'?1:0;if(m!=='dust')shapeT=m==='neb'?1:0;
+  $('#bTree').classList.toggle('on',m==='tree');$('#bDust').classList.toggle('on',m==='dust');
+  $('#mode').textContent=m==='dust'?'STARDUST MODE':m==='neb'?'ORION NEBULA · M42':'TREE MODE';ctl.autoRotateSpeed=m==='dust'?.18:m==='neb'?.25:.55}
+$('#bTree').onclick=()=>setMode('tree');$('#bDust').onclick=()=>setMode('dust');
+shape=shapeT=0;U.uShape.value=0;setMode('tree');   // 分享版只有树和星尘，没有星云
+$('#bHide').onclick=()=>{showPhotos=!showPhotos;cardGroup.visible=showPhotos;$('#bHide').textContent=showPhotos?'◐ 隐藏照片':'◑ 显示照片';$('#bHide').classList.toggle('on',!showPhotos)};
+
+// 点照片
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null,cur=null;
+function hit(e){const r=cv.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mp,cam);const h=showPhotos?ray.intersectObjects(cardGroup.children):[];return h[0]&&h[0].object.userData.c}
+cv.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});
+cv.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>6)return;const c=hit(e);if(c)openCard(c)});
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const c=hit(e);cards.forEach(k=>k.hover=k===c);cv.style.cursor=c?'pointer':'grab'});
+function openCard(c){cur=c;$('#vImg').src=c.o.data;$('#vCap').textContent=c.o.caption||'';$('#vCapIn').value=c.o.caption||'';$('#vStory').value=c.o.story||'';$('#card').classList.remove('flip');$('#view').classList.add('show');ctl.autoRotate=false}
+$('#card').addEventListener('click',e=>{if(e.target.closest('textarea,input'))return;$('#card').classList.toggle('flip')});
+$('#view').addEventListener('click',e=>{if(e.target.id==='view'||e.target.id==='vhint')closeCard()});
+async function closeCard(){$('#view').classList.remove('show');ctl.autoRotate=true;if(!cur)return;
+  const cap=$('#vCapIn').value.trim(),st=$('#vStory').value;const changed=cap!==(cur.o.caption||'')||st!==(cur.o.story||'');
+  if(changed){if(cur.o.ph){toast('先传一张自己的照片，故事才存得住');cur=null;return}
+    cur.o.caption=cap;cur.o.story=st;DB.put(cur.o);
+    if(cap!==undefined){const im=await loadImg(cur.o.data);cur.mesh.material.map.dispose();cur.mesh.material.map=frameTex(im,cap);cur.mesh.material.needsUpdate=true}}
+  cur=null}
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#view').classList.contains('show'))closeCard();$('#mgr').classList.remove('show')}});
+
+// 上传：缩到 900px 再存，省空间
+async function shrink(f){const url=URL.createObjectURL(f);const im=await loadImg(url);URL.revokeObjectURL(url);if(!im)return null;
+  const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s|0;c.height=im.height*s|0;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.86)}
+$('#file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let have=(await DB.all()).length,add=0;
+  toast('正在把照片挂上去…');
+  for(const f of fs){if(have>=36){toast('最多 36 张，先删掉几张');break}const d=await shrink(f);if(!d)continue;DB.put({id:Date.now()+add,data:d,caption:DEFAULT_CAPS[(have)%8],story:''});have++;add++}
+  await new Promise(r=>setTimeout(r,120));await buildCards();renderMgr();if(add)toast(`挂上 ${add} 张`)};
+$('#bUp').onclick=$('#mUp').onclick=()=>$('#file').click();
+async function renderMgr(){const list=await DB.all(),gd=$('#grid');gd.innerHTML='';
+  if(!list.length){gd.innerHTML='<div class="it ph">还没有照片<br>现在挂的是占位卡</div>';return}
+  list.forEach(o=>{const d=document.createElement('div');d.className='it';d.innerHTML=`<img src="${o.data}" alt=""><button class="x" title="删掉">×</button>`;
+    d.querySelector('.x').onclick=async()=>{DB.del(o.id);await new Promise(r=>setTimeout(r,80));await buildCards();renderMgr()};gd.appendChild(d)})}
+$('#bMgr').onclick=()=>{renderMgr();$('#mgr').classList.add('show')};$('#mClose').onclick=()=>$('#mgr').classList.remove('show');
+$('#mgr').addEventListener('click',e=>{if(e.target.id==='mgr')$('#mgr').classList.remove('show')});
+
+// ---------- 音乐盒：摇滚版 Jingle Bells（1857 年的老歌，早已进入公有领域）。WebAudio 现场合成：摇摆的布吉贝斯 + 鼓 + 雪橇铃 + 和弦切音 + 主旋律；也可以换成自己的音乐 ----------
+let ac=null,musicOn=false,loopT=null,userAudio=null,bus=null,nextT=0,barK=0;
+const BPM=144,BT=60/BPM,hz=m=>440*Math.pow(2,(m-69)/12);
+const sw=b=>{const i=Math.floor(b),f=b-i;return i+(f<.5?f*4/3:2/3+(f-.5)*2/3)};   // 摇摆八分：后半拍推迟到 2/3
+const MA=[[71,0,1],[71,1,1],[71,2,2],[71,4,1],[71,5,1],[71,6,2],[71,8,1],[74,9,1],[67,10,1.5],[69,11.5,.5],[71,12,4]];
+const MEL=[...MA,[72,16,1],[72,17,1],[72,18,1.5],[72,19.5,.5],[72,20,1],[71,21,1],[71,22,1],[71,23,.5],[71,23.5,.5],[71,24,1],[69,25,1],[69,26,1],[71,27,1],[69,28,2],[74,30,2],
+  ...MA.map(([m,b,d])=>[m,b+32,d]),[72,48,1],[72,49,1],[72,50,1.5],[72,51.5,.5],[72,52,1],[71,53,1],[71,54,1],[71,55,.5],[71,55.5,.5],[74,56,1],[74,57,1],[72,58,1],[69,59,1],[67,60,4]];
+const MBAR=Array.from({length:16},(_,i)=>MEL.filter(n=>Math.floor(n[1]/4)===i));
+const ROOT={G:43,C:36,A7:45,D7:38},TRI={G:[55,59,62],C:[55,60,64],A7:[55,61,64],D7:[54,57,60]};
+const PROG=['G','G','G','G','C','G','A7','D7','G','G','G','G','C','G','D7','G'],INTRO=['G','D7'],BOOG=[0,4,7,9,10,9,7,4];
+function nz(c){if(!c._nz){const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;c._nz=b}return c._nz}
+function env(c,t,a,pk,dec){const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec);return g}
+function osc(c,ty,f,t,len,dest){const o=c.createOscillator();o.type=ty;o.frequency.value=f;o.connect(dest);o.start(t);o.stop(t+len+.05)}
+function noise(c,t,len,ft,fq,q,pk,o){const s=c.createBufferSource();s.buffer=nz(c);s.loop=true;const f=c.createBiquadFilter();f.type=ft;f.frequency.value=fq;f.Q.value=q;s.connect(f).connect(env(c,t,.002,pk,len)).connect(o);s.start(t,Math.random()*1.5);s.stop(t+len+.05)}
+function kick(c,t,o){const g=env(c,t,.002,.95,.3),s=c.createOscillator();s.frequency.setValueAtTime(140,t);s.frequency.exponentialRampToValueAtTime(42,t+.12);s.connect(g).connect(o);s.start(t);s.stop(t+.36)}
+function snare(c,t,o,v=1){noise(c,t,.17,'bandpass',2100,.7,.5*v,o);const g=env(c,t,.002,.22*v,.08);osc(c,'triangle',190,t,.1,g);g.connect(o)}
+function bells(c,t,o,v){noise(c,t,.07,'bandpass',8800,4,.2*v,o);noise(c,t+.022,.1,'bandpass',10500,5,.14*v,o)}   // 雪橇铃：两下很近的抖
+function bass(c,m,t,len,o){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=650;const x=c.createOscillator();x.type='sawtooth';x.frequency.value=hz(m);x.connect(f).connect(env(c,t,.005,.26,len)).connect(o);x.start(t);x.stop(t+len+.1);
+  const g=env(c,t,.005,.3,len);osc(c,'sine',hz(m),t,len,g);g.connect(o)}
+function stab(c,ns,t,o){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;f.connect(env(c,t,.004,.06,.13)).connect(o);ns.forEach(m=>osc(c,'sawtooth',hz(m),t,.2,f))}
+function lead(c,m,t,len,o){const f=c.createBiquadFilter();f.type='lowpass';f.Q.value=3;f.frequency.setValueAtTime(4200,t);f.frequency.exponentialRampToValueAtTime(1300,t+.22);
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.17,t+.006);g.gain.exponentialRampToValueAtTime(.08,t+.16);g.gain.setValueAtTime(.08,t+Math.max(len-.04,.17));g.gain.exponentialRampToValueAtTime(.0001,t+len+.12);
+  f.connect(g).connect(o);for(const [ty,dt] of [['sawtooth',-7],['square',7]]){const x=c.createOscillator();x.type=ty;x.frequency.value=hz(m);x.detune.value=dt;x.connect(f);x.start(t);x.stop(t+len+.2)}
+  const g2=env(c,t,.003,.06,.7);osc(c,'sine',hz(m+12),t,.75,g2);g2.connect(o)}   // 高八度叮一下，像钟琴
+function rockBar(c,o,k,t){const intro=k<2,ci=intro?-1:(k-2)%16,ch=intro?INTRO[k]:PROG[ci],at=b=>t+sw(b)*BT;
+  for(let i=0;i<8;i++){bass(c,ROOT[ch]+BOOG[i],at(i/2),BT*.5,o);noise(c,at(i/2),i%2?.03:.05,'highpass',7500,.7,i%2?.09:.15,o);if(!intro)bells(c,at(i/2),o,i%2?.7:1)}
+  kick(c,at(0),o);kick(c,at(2),o);if(ci%4===3)kick(c,at(2.5),o);
+  if(ci===15||k===1){snare(c,at(1),o);[2,2.5,3,3.5].forEach((b,i)=>snare(c,at(b),o,.55+i*.15))}else{snare(c,at(1),o);snare(c,at(3),o)}
+  if(ci===0||ci===8)noise(c,t,1.3,'highpass',4500,.5,.28,o);
+  stab(c,TRI[ch],at(1),o);stab(c,TRI[ch],at(3),o);
+  if(!intro)MBAR[ci].forEach(([m,b,d])=>lead(c,m,at(b-ci*4),d*BT*.9,o))}
+function master(c){const comp=c.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;const m=c.createGain();m.gain.value=.66;comp.connect(m).connect(c.destination);
+  const d=c.createDelay();d.delayTime.value=.11;const fb=c.createGain();fb.gain.value=.18;const wet=c.createGain();wet.gain.value=.18;comp.connect(d);d.connect(fb).connect(d);d.connect(wet).connect(c.destination);return comp}   // 一点 slapback 回音
+const nextK=k=>k<2?k+1:2+((k-1)%16);
+function tick(){while(nextT<ac.currentTime+.5){rockBar(ac,bus,barK,nextT);nextT+=4*BT;barK=nextK(barK)}loopT=setTimeout(tick,120)}
+function startBox(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();ac._out=master(ac)}ac.resume();
+  bus=ac.createGain();bus.connect(ac._out);nextT=ac.currentTime+.08;barK=0;tick()}
+function stopBox(){clearTimeout(loopT);if(!bus)return;const b=bus;bus=null;b.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>{b.disconnect();if(!musicOn)ac.suspend()},500)}
+function setMusic(on){musicOn=on;$('#bMusic').classList.toggle('on',on);$('#bMusic').textContent=on?'♪ 暂停音乐':'♪ 音乐盒';
+  if(userAudio){on?userAudio.play():userAudio.pause();return}
+  if(on)startBox();else stopBox()}
+$('#bMusic').onclick=()=>setMusic(!musicOn);
+$('#mMusic').onclick=()=>$('#mfile').click();
+$('#mfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;setMusic(false);userAudio=new Audio(URL.createObjectURL(f));userAudio.loop=true;setMusic(true);toast('换成你的音乐了（刷新后回到音乐盒）')};
+
+// ---------- 动画 ----------
+const clock=new THREE.Clock();
+function loop(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  mix+=(target-mix)*Math.min(1,dt*1.1);U.uMix.value=mix;U.uTime.value=t;
+  shape+=(shapeT-shape)*Math.min(1,dt*.9);U.uShape.value=shape;
+  star.material.opacity=(1-mix*.85)*(1-shape);gas.forEach(sp=>{sp.material.opacity=shape*(1-mix)*sp.userData.k*(.85+.15*Math.sin(t*.4+sp.userData.p))});trap.forEach((sp,i)=>{sp.material.opacity=shape*(1-mix)*sp.userData.k;sp.scale.setScalar(.9+.12*Math.sin(t*1.6+i*1.7))});
+  gifts.visible=shape<.97;gifts.scale.setScalar(1-shape*.99);star.scale.setScalar(2.1+Math.sin(t*2)*.12);
+  gifts.children.forEach((b,i)=>{b.position.y=BASE+b.children[0].geometry.parameters.width*.3+mix*Math.sin(t*.8+i)*.25});
+  setTown((1-shape)*(1-mix*.75));
+  bpts.rotation.y=t*.006;updateCards(mix,t);ctl.update();auroraTick(t);R.render(scene,cam);requestAnimationFrame(loop)}
+if(FILM)setTimeout(startFilm,0);else DB.open().then(buildCards).then(()=>loop());
+// ---------- 影片：0–0.6s 星尘漂着 → 0.6–4.4s 聚成树、镜头从侧面绕回正面并推近 → 4.2s 顶星点亮 → 停在正面到 6.5s ----------
+// 12-03 v2 运镜：0–1.3s 星尘聚成树（灯带先暗着）→ 1.3–5.5s 一颗领头的小光点沿灯带往上绕，经过处灯带亮起，镜头跟着环绕上升
+// → 5.5s 到顶，星星蹦出来（弹一下 + 一圈光晕散开）→ 5.7–7.7s 镜头拉远到正面看整棵树 → 停到 8.8s，切实景
+const spark=new THREE.Sprite(new THREE.SpriteMaterial({map:gasTex,color:0xfff0cc,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));scene.add(spark);
+const ring=new THREE.Sprite(new THREE.SpriteMaterial({map:gasTex,color:0xffd79a,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));ring.position.copy(star.position);scene.add(ring);
+// 12-03 v3 第一视角：镜头贴着灯带往上飞，左右轻晃；身边的灯一路亮起来，整棵树慢慢变亮
+// 0–1.2s 星尘在身边聚拢 → 0.9–5.6s 沿灯带飞到顶 → 5.5s 星星在眼前蹦出来 → 5.95s 切到星星正面特写，往后拉到整棵树（到 8.85s）→ 停到 9.6s
+const SP=u=>{const a=u*Math.PI*2*TURNS,r=RAD*(1-u)+.22;return new THREE.Vector3(Math.cos(a)*r,BASE+u*H,Math.sin(a)*r)};
+const _up=new THREE.Vector3();
+function filmFrame(t){
+  const e=x=>x<=0?0:x>=1?1:x*x*(3-2*x), eo=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3);
+  U.uTime.value=t;U.uShape.value=0;shape=0;
+  mix=1-eo(t/1.3);U.uMix.value=mix;
+  gas.forEach(sp=>sp.material.opacity=0);trap.forEach(sp=>sp.material.opacity=0);
+  gifts.visible=QS.has('gifts');cardGroup.visible=false;bpts.rotation.y=t*.006;setTown(QS.has('town')?1-mix*.85:0);
+  const CUT=5.95;
+  if(t<CUT){
+    gifts.visible=false;   // 飞的时候礼物盒会挡镜头，只在最后全景里出现
+    const u=.02+.98*e((t-.9)/4.7);
+    U.uIgn.value=u+.03;U.uBody.value=.3+.7*u;
+    const sp=SP(Math.min(1,u+.03));spark.position.copy(sp);spark.material.opacity=e((t-.8)/.3)*(1-e((t-5.45)/.15));spark.scale.setScalar(.55+.1*Math.sin(t*28));
+    const a=u*Math.PI*2*TURNS,n=new THREE.Vector3(Math.cos(a),0,Math.sin(a));
+    const c=SP(Math.max(0,u-.02)).addScaledVector(n,1.05+.25*Math.sin(t*2.3)).add(new THREE.Vector3(0,.32+.12*Math.sin(t*3.1),0));
+    const ahead=SP(Math.min(1,u+.06)),axis=new THREE.Vector3(0,ahead.y,0),look=ahead.lerp(axis,.3);
+    const topLook=star.position,w=e((t-5.0)/.6);look.lerp(topLook,w);c.lerp(new THREE.Vector3(c.x*1.6,star.position.y-.4,c.z*1.6+.01),w*.7);
+    cam.position.copy(c);
+    const tan=SP(Math.min(1,u+.01)).sub(SP(Math.max(0,u-.01))).normalize();
+    _up.set(0,1,0).addScaledVector(tan,Math.sin(t*1.8)*.14).normalize();cam.up.copy(_up);cam.lookAt(look);
+    const st=t-5.5,pop=st<0?0:st<.16?st/.16*1.5:1+.5*Math.exp(-(st-.16)*7)*Math.cos((st-.16)*18);
+    star.material.opacity=st<0?0:1;star.scale.setScalar(1.6*Math.max(0,pop)+.001);
+    ring.material.opacity=st<0?0:.7*Math.exp(-st*3);ring.scale.setScalar(.6+st*6);
+  }else{
+    const st=t-CUT;U.uIgn.value=1.02;U.uBody.value=1;spark.material.opacity=0;
+    // 最后一镜：星星特写，镜头往后拉，露出整棵树（先快后慢，停稳留给切实景）
+    const io=x=>x<=0?0:x>=1?1:(x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2), q=io(st/2.9);
+    const sy=star.position.y;cam.up.set(0,1,0);
+    cam.position.set(0,sy+(1.0-sy)*q,3.6+(20.5-3.6)*q);cam.lookAt(0,sy+(.9-sy)*q,0);
+    star.material.opacity=1;star.scale.setScalar(2.2*(1+.06*Math.sin(t*2.4)));
+    ring.material.opacity=.45*Math.exp(-st*1.2);ring.scale.setScalar(2.5+st*4);
+  }
+  R.render(scene,cam)}
+
+// ---------- 12-04 片头 v4「雪橇送礼物」（?film&sleigh&town）v2：圣诞老人贴着镜头从左下飞到右上，抛下礼物盒，盒子落地炸成星尘，星尘聚成树 ----------
+const SLEIGH=FILM&&QS.has('sleigh');
+let filmSleigh=null;
+if(SLEIGH){
+  const e=x=>x<=0?0:x>=1?1:x*x*(3-2*x), eo=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3), io=x=>x<=0?0:x>=1?1:(x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2);
+  // 炸开的星尘云：以盒子为中心往四周、往上炸
+  for(let i=0;i<N;i++){const a=Math.random()*6.283,c=rnd(-.25,1),r=1.5+Math.pow(Math.random(),.6)*6,sn=Math.sqrt(1-c*c);
+    pS.set([Math.cos(a)*sn*r,-3.7+Math.abs(c)*r*.85+rnd(0,.4),Math.sin(a)*sn*r*.8],i*3)}
+  g.attributes.aS.needsUpdate=true;
+  // 圣诞老人 + 雪橇 + 两头驯鹿：canvas 上画剪影（画的时候朝左，撒点时左右翻转成朝右飞）
+  const cs=document.createElement('canvas');cs.width=640;cs.height=240;const x=cs.getContext('2d');
+  x.fillStyle=x.strokeStyle='#fff';x.lineCap='round';x.lineJoin='round';
+  const deer=(ox,oy)=>{x.lineWidth=7;
+    x.beginPath();x.ellipse(ox,oy,46,17,-.08,0,6.283);x.fill();
+    x.beginPath();x.moveTo(ox-34,oy-6);x.lineTo(ox-52,oy-34);x.stroke();
+    x.beginPath();x.ellipse(ox-60,oy-40,15,9,-.4,0,6.283);x.fill();
+    x.lineWidth=4;x.beginPath();x.moveTo(ox-56,oy-48);x.lineTo(ox-50,oy-72);x.moveTo(ox-52,oy-62);x.lineTo(ox-38,oy-70);x.moveTo(ox-50,oy-72);x.lineTo(ox-58,oy-84);
+    x.moveTo(ox-62,oy-48);x.lineTo(ox-72,oy-70);x.moveTo(ox-68,oy-62);x.lineTo(ox-82,oy-66);x.stroke();
+    x.lineWidth=5;x.beginPath();x.moveTo(ox-30,oy+10);x.lineTo(ox-52,oy+30);x.lineTo(ox-68,oy+24);x.moveTo(ox-18,oy+12);x.lineTo(ox-34,oy+38);
+    x.moveTo(ox+28,oy+10);x.lineTo(ox+50,oy+28);x.lineTo(ox+68,oy+36);x.moveTo(ox+38,oy+8);x.lineTo(ox+60,oy+20);x.stroke();
+    x.lineWidth=4;x.beginPath();x.moveTo(ox+44,oy-6);x.lineTo(ox+56,oy-14);x.stroke()};
+  deer(110,130);deer(268,122);
+  x.lineWidth=2.5;x.beginPath();x.moveTo(476,104);x.quadraticCurveTo(380,146,228,114);x.moveTo(228,114);x.quadraticCurveTo(150,130,64,104);x.stroke();
+  x.lineWidth=6;x.beginPath();x.moveTo(624,190);x.lineTo(400,190);x.quadraticCurveTo(362,190,370,160);x.stroke();
+  x.beginPath();x.moveTo(440,172);x.lineTo(440,190);x.moveTo(580,172);x.lineTo(580,190);x.stroke();
+  x.beginPath();x.moveTo(408,174);x.lineTo(596,174);x.lineTo(610,110);x.quadraticCurveTo(572,94,548,122);x.lineTo(444,130);x.quadraticCurveTo(398,132,408,174);x.fill();
+  x.beginPath();x.arc(566,92,24,0,6.283);x.fill();
+  x.beginPath();x.ellipse(500,104,26,30,0,0,6.283);x.fill();x.beginPath();x.arc(488,68,13,0,6.283);x.fill();
+  x.lineWidth=8;x.beginPath();x.moveTo(490,98);x.lineTo(470,104);x.stroke();
+  x.fillStyle='#f33';x.beginPath();x.moveTo(474,62);x.lineTo(502,58);x.lineTo(524,44);x.closePath();x.fill();x.beginPath();x.arc(526,44,5,0,6.283);x.fill();
+  const im=x.getImageData(0,0,640,240).data,P=[],Cc=[],K=3.6/640;
+  for(let py=0;py<240;py+=2)for(let px=0;px<640;px+=2){const o=(py*640+px)*4;if(im[o+3]<110||Math.random()>.7)continue;
+    P.push(-(px-320)*K+rnd(-.004,.004),-(py-130)*K,rnd(-.03,.03));
+    const red=im[o]>200&&im[o+1]<120,b=.85+.3*Math.random();Cc.push(...(red?[1.2,.32,.26]:Math.random()<.2?[1.2,1.15,1.05]:[1.1*b,.82*b,.46*b]))}
+  const slg=new THREE.BufferGeometry();slg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));slg.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));
+  const sleigh=new THREE.Points(slg,new THREE.PointsMaterial({size:.04,vertexColors:true,map:gasTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+  scene.add(sleigh);
+  const sleighGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:gasTex,color:0xffd590,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));sleighGlow.scale.set(4.2,2,1);scene.add(sleighGlow);
+  // 路线：镜头前近景，左下 → 右上，很快
+  const T0=.25,T1=1.25,PA=new THREE.Vector3(-4.4,-2.6,11.2),PB=new THREE.Vector3(4.6,4.2,9.6);
+  const SPOS=t=>{const s=Math.min(1.15,Math.max(-.15,(t-T0)/(T1-T0)));return new THREE.Vector3().lerpVectors(PA,PB,s).add(new THREE.Vector3(0,-.5*Math.sin(Math.min(1,Math.max(0,s))*Math.PI),0))};
+  const DIR=PB.clone().sub(PA).normalize(),ANG=Math.atan2(PB.y-PA.y,PB.x-PA.x);
+  // 星尘尾巴
+  const NT=3600,tb=new Float32Array(NT),toff=new Float32Array(NT*3),tdr=new Float32Array(NT*3),tpos=new Float32Array(NT*3),tcol=new Float32Array(NT*3),tc0=new Float32Array(NT*3);
+  for(let i=0;i<NT;i++){tb[i]=T0-.05+Math.random()*(T1-T0+.25);const a=Math.random()*6.283,r=Math.pow(Math.random(),.6)*.22,back=.8+rnd(0,.9);
+    toff.set([-DIR.x*back+Math.sin(a)*r*.6,-DIR.y*back-.12+Math.cos(a)*r,rnd(-.15,.15)],i*3);tdr.set([rnd(-.2,.3),-rnd(.3,.9),rnd(-.2,.2)],i*3);
+    tc0.set(Math.random()<.3?[1,.97,.9]:[1,.8,.45],i*3)}
+  const trg=new THREE.BufferGeometry();trg.setAttribute('position',new THREE.BufferAttribute(tpos,3));trg.setAttribute('color',new THREE.BufferAttribute(tcol,3));
+  const trail=new THREE.Points(trg,new THREE.PointsMaterial({size:.06,vertexColors:true,map:gasTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));scene.add(trail);
+  // 礼物盒：酒红 + 金丝带 + 蝴蝶结
+  const BS=1.15,box=new THREE.Group();scene.add(box);
+  const red=new THREE.MeshStandardMaterial({color:0x9e1f28,roughness:.5,metalness:.1}),gold=new THREE.MeshStandardMaterial({color:0xe2b86a,roughness:.3,metalness:.7,emissive:0x3a2608});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(BS,BS*.85,BS),red);body.position.y=BS*.425;box.add(body);
+  for(const [w,d] of [[1.01,.14],[.14,1.01]]){const rb=new THREE.Mesh(new THREE.BoxGeometry(BS*w,BS*.86,BS*d),gold);rb.position.y=BS*.425;box.add(rb)}
+  for(const r of [.6,-.6]){const bw=new THREE.Mesh(new THREE.TorusGeometry(BS*.15,BS*.045,8,20),gold);bw.position.set(r*BS*.12,BS*.9,0);bw.rotation.y=r*.9;box.add(bw)}
+  const flash=new THREE.Sprite(new THREE.SpriteMaterial({map:gasTex,color:0xffe2a6,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));scene.add(flash);
+  const TD=.78,TL=1.62,YL=BASE;
+  const throwFrom=SPOS(TD).add(new THREE.Vector3(-.95,-.3,0));
+  const lerpV=(a,b,k)=>a.clone().lerp(b,k);
+  filmSleigh=function(t){
+    U.uTime.value=t;U.uShape.value=0;shape=0;setTown(1);
+    gas.forEach(sp=>sp.material.opacity=0);trap.forEach(sp=>sp.material.opacity=0);cardGroup.visible=false;bpts.rotation.y=t*.006;cam.up.set(0,1,0);
+    const sp=SPOS(t);sleigh.position.copy(sp);sleigh.position.y+=.06*Math.sin(t*16);sleigh.rotation.z=ANG*.75;
+    const on=t>T0-.2&&t<T1+.2;sleigh.visible=on;sleighGlow.position.copy(sp);sleighGlow.material.opacity=on?.22:0;sleighGlow.material.rotation=ANG;
+    for(let i=0;i<NT;i++){const age=t-tb[i];if(age<0){tcol[i*3]=tcol[i*3+1]=tcol[i*3+2]=0;continue}
+      const o=SPOS(tb[i]);const k=1.4*Math.exp(-age*1.3)*(.6+.4*Math.sin(t*9+i));
+      tpos[i*3]=o.x+toff[i*3]+tdr[i*3]*age;tpos[i*3+1]=o.y+toff[i*3+1]+tdr[i*3+1]*age-.15*age*age;tpos[i*3+2]=o.z+toff[i*3+2]+tdr[i*3+2]*age;
+      tcol[i*3]=tc0[i*3]*k;tcol[i*3+1]=tc0[i*3+1]*k;tcol[i*3+2]=tc0[i*3+2]*k}
+    trg.attributes.position.needsUpdate=trg.attributes.color.needsUpdate=true;
+    // 礼物盒：从雪橇上抛出来，划一道弧落到树的位置，落地那一下炸开
+    box.visible=t>=TD&&t<TL;
+    if(box.visible){const f=(t-TD)/(TL-TD);box.position.set(throwFrom.x*(1-f),throwFrom.y*(1-f)+YL*f+1.6*f*(1-f),throwFrom.z*(1-eo(f)));
+      box.rotation.set(2.2*f,4.5*f,1.1*f);box.scale.setScalar(.7+.3*f)}
+    const lb=t-TL;
+    flash.position.set(0,YL+.55,0);flash.material.opacity=lb<0?0:1.4*Math.exp(-lb*3.2);flash.scale.setScalar(lb<0?.01:1.5+lb*9);
+    ring.position.set(0,YL+.3,0);
+    // 炸开 → 星尘停一瞬 → 聚成树，光点绕螺旋往上把灯带点亮
+    U.uVis.value=lb<0?0:1;U.uBurst.value=lb<0?.001:Math.max(.001,eo(lb/.45));
+    U.uMix.value=1-eo((lb-.55)/1.9);mix=U.uMix.value;
+    const u=e((lb-.75)/2.3);U.uIgn.value=lb>.6?u+.03:-1;U.uBody.value=lb>.6?.3+.7*u:1;
+    const spk=SP(Math.min(1,u+.03));spark.position.copy(spk);
+    spark.material.opacity=lb<.7?0:(lb<3.05?e((lb-.7)/.15):Math.max(0,1-(lb-3.05)/.15));spark.scale.setScalar(.6+.12*Math.sin(t*28));
+    const TS=TL+3.1,st=t-TS,pop=st<0?0:st<.16?st/.16*1.5:1+.5*Math.exp(-(st-.16)*7)*Math.cos((st-.16)*18);
+    star.material.opacity=st<0?0:1;star.scale.setScalar(st<0?.001:2.2*Math.max(.001,pop)*(1+.05*Math.sin(t*2.4)));
+    if(st>=0){ring.position.copy(star.position);ring.material.opacity=.7*Math.exp(-st*2.5);ring.scale.setScalar(.6+st*6)}
+    else{ring.material.opacity=lb<0?0:.8*Math.exp(-lb*2.4);ring.scale.setScalar(1+Math.max(0,lb)*10)}
+    gifts.visible=t>TL+1.4;gifts.scale.setScalar(Math.max(.001,eo((t-TL-1.4)/.7)));
+    // 镜头：近景看雪橇刷过 → 跟着盒子落地 → 跟光点往上 → 星星 → 往后拉看全树
+    const uy=spk.y;
+    const A_p=new THREE.Vector3(0,.4,16.5),A_l=new THREE.Vector3(0,-.6,0);
+    const B_p=new THREE.Vector3(0,-.6,14.5),B_l=new THREE.Vector3(0,-2.2,0);
+    const C_p=new THREE.Vector3(0,uy*.55+.2,14.8),C_l=new THREE.Vector3(0,uy*.8-.4,0);
+    const D_p=new THREE.Vector3(0,1.0,20.5),D_l=new THREE.Vector3(0,.9,0);
+    const kb=io((t-1.0)/.9),kc=e((lb-.7)/.8),kd=io((st-.45)/2.9);
+    let cp=lerpV(A_p,B_p,kb),cl=lerpV(A_l,B_l,kb);cp=lerpV(cp,C_p,kc);cl=lerpV(cl,C_l,kc);cp=lerpV(cp,D_p,kd);cl=lerpV(cl,D_l,kd);
+    const shk=lb>0&&lb<.4?(1-lb/.4)*.08:0;cp.x+=Math.sin(t*90)*shk;cp.y+=Math.cos(t*77)*shk;   // 落地炸开时镜头轻轻一震
+    cam.position.copy(cp);cam.lookAt(cl);
+    R.render(scene,cam)};
+}
+async function startFilm(){
+  ctl.enabled=false;ctl.autoRotate=false;const DUR=+(QS.get('dur')||(SLEIGH?8.4:9.6)),FPS=+(QS.get('fps')||60),FF=SLEIGH?filmSleigh:filmFrame;
+  if(QS.has('at')){const at=+QS.get('at');(function hold(){FF(at);requestAnimationFrame(hold)})();return}   // 预览用：定格在某一秒
+  if(!REC){const t0=performance.now();(function pv(){FF(((performance.now()-t0)/1000)%(DUR+.8));requestAnimationFrame(pv)})();return}
+  const n=Math.round(DUR*FPS);document.title='rendering 0/'+n;
+  for(let i=0;i<n;i++){FF(i/FPS);
+    const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.95));
+    await fetch('/frame?i='+i,{method:'POST',body:b});document.title='rendering '+(i+1)+'/'+n}
+  document.title='done '+n}
+</script>
+<script type="module">
+// ---------- 12-04 手势互动：摄像头认手（MediaPipe Hand Landmarker，模型和程序都从公共 CDN 加载；画面只在本机识别，不上传） ----------
+import {FilesetResolver,HandLandmarker} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+const VER='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm',MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const V=document.getElementById('hv'),HC=document.getElementById('hc'),HG=HC.getContext('2d'),CUR=document.getElementById('hcur'),BT=document.getElementById('bHand');
+let lastHot=null,lastHotT=0;
+let lm=null,stream=null,on=false,raf=0,lastTs=-1,lastG='',cnt=0,stable='',px=null,cx=innerWidth/2,cy=innerHeight/2;
+const NAME={open:'🖐 散开',fist:'✊ 聚成树',point:'☝ 指着照片',pinch:'🤏 打开'};
+async function start(){
+  BT.textContent='✋ 加载中…';
+  try{
+    if(!lm){const fs=await FilesetResolver.forVisionTasks(VER);
+      lm=await HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MODEL,delegate:'GPU'},runningMode:'VIDEO',numHands:1})}
+    stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false});
+    V.srcObject=stream;await V.play();on=true;
+    document.getElementById('hand').classList.add('on');BT.classList.add('on');BT.textContent='✋ 关掉手势';toast('把手举到镜头前试试');tick();
+  }catch(e){console.warn(e);BT.textContent='✋ 手势';
+    toast(e&&e.name==='NotAllowedError'?'要允许用摄像头才能玩手势':e&&e.name==='NotFoundError'?'没找到摄像头':'手势没加载出来，用电脑上的 Chrome 再试试')}
+}
+function stop(){on=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+  document.getElementById('hand').classList.remove('on');BT.classList.remove('on');BT.textContent='✋ 手势';CUR.classList.remove('on');cards.forEach(k=>k.hover=false)}
+BT.onclick=()=>on?stop():start();
+const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function classify(p,held){const w=p[0],palm=D(w,p[9])||1e-3;
+  const ext=[[8,6],[12,10],[16,14],[20,18]].map(([t,j])=>D(p[t],w)>D(p[j],w)*1.12),n=ext.filter(Boolean).length;
+  // 捏：拇指尖和食指尖靠近（捏住后放宽到 .6 才算松开），食指没有缩回掌心（排除握拳）
+  if(D(p[4],p[8])<palm*(held?.6:.42)&&D(p[8],w)>D(p[6],w)*.85&&D(p[8],w)>palm*.8)return 'pinch';
+  if(n===4)return 'open';
+  if(ext[0]&&!ext[1]&&!ext[2])return 'point';
+  if(n===0)return 'fist';
+  return ''}
+function near(x,y){if(!showPhotos)return null;let best=null,bd=80;const v=new THREE.Vector3();
+  for(const k of cards){if(!k.mesh)continue;v.setFromMatrixPosition(k.mesh.matrixWorld).project(cam);if(v.z>1)continue;
+    const d=Math.hypot((v.x+1)/2*innerWidth-x,(1-v.y)/2*innerHeight-y);if(d<bd){bd=d;best=k}}return best}
+function orbit(d){const off=cam.position.clone().sub(ctl.target);off.applyAxisAngle(new THREE.Vector3(0,1,0),d);cam.position.copy(ctl.target).add(off)}
+const viewOpen=()=>document.getElementById('view').classList.contains('show');
+function act(g){
+  if(g==='open'){if(viewOpen())closeCard();else setMode('dust')}
+  else if(g==='fist'){if(!viewOpen())setMode('tree')}
+  else if(g==='pinch'){if(viewOpen()){document.getElementById('card').classList.toggle('flip');return}
+    const c=hit({clientX:cx,clientY:cy})||(performance.now()-lastHotT<500?lastHot:null)||near(cx,cy);if(c)openCard(c);else toast('先用食指指到一张照片上')}
+}
+function draw(p){HG.clearRect(0,0,220,165);if(!p)return;
+  const B=[[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]];
+  HG.strokeStyle='rgba(255,214,140,.7)';HG.lineWidth=1.5;
+  for(const b of B){HG.beginPath();b.forEach((k,i)=>{const x=(1-p[k].x)*220,y=p[k].y*165;i?HG.lineTo(x,y):HG.moveTo(x,y)});HG.stroke()}
+  HG.fillStyle='#fff3d6';for(const q of p){HG.beginPath();HG.arc((1-q.x)*220,q.y*165,2.2,0,6.283);HG.fill()}}
+function tick(){if(!on)return;raf=requestAnimationFrame(tick);
+  if(V.readyState<2)return;const ts=performance.now();if(ts<=lastTs)return;lastTs=ts;
+  let r;try{r=lm.detectForVideo(V,ts)}catch(e){return}
+  const p=r&&r.landmarks&&r.landmarks[0];draw(p);
+  if(!p){cnt=0;stable='';px=null;CUR.classList.remove('on');document.getElementById('hl').textContent='';return}
+  const g=classify(p,stable==='pinch');if(g===lastG)cnt++;else{lastG=g;cnt=1}
+  if(cnt===(g==='pinch'?2:4)&&g&&g!==stable){stable=g;act(g);document.getElementById('hl').textContent=NAME[g]||''}
+  const hx=1-(p[0].x+p[9].x)/2;
+  if((stable==='open'||stable==='fist')&&px!==null&&!viewOpen()){const d=hx-px;if(Math.abs(d)>.003)orbit(-d*6)}
+  px=hx;
+  if(stable==='point'||stable==='pinch'||g==='pinch'){
+    const tx=(1-p[8].x)*innerWidth,ty=p[8].y*innerHeight;if(g!=='pinch'){cx+=(tx-cx)*.45;cy+=(ty-cy)*.45}
+    CUR.style.transform='translate('+cx+'px,'+cy+'px)';CUR.classList.add('on');
+    const c=viewOpen()?null:hit({clientX:cx,clientY:cy});cards.forEach(k=>k.hover=k===c);CUR.classList.toggle('hot',!!c);if(c&&stable!=='pinch'){lastHot=c;lastHotT=performance.now()}
+  }else{CUR.classList.remove('on');cards.forEach(k=>k.hover=false)}
+}
+addEventListener('pagehide',stop);
+</script>
+</body>
+</html>
