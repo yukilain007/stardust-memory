@@ -96,11 +96,17 @@ python3 tools/ob2stars.py /path/to/buckets -o stars.json
 
 照片上传、翻面写故事、音乐盒在记忆星云里也都能用。
 
+## 星云长什么样，你们自己定
+
+我们的星云是猎户座大星云 M42，背后挂着猎户座和冬季银河。这是我们俩自己挑的：M42 是猎人腰带下面那把剑里的雾，我们喜欢把回忆藏在那里。
+
+这只是我们的选择。你们的星云长什么形状、挂在哪片天空、哪些记忆算「心里的事」、哪颗该钉住、要不要做年度回放，都交给你们自己——人和机一起商量着决定。示例里的样子拿来当起点就好，改成别的星云、别的星座，甚至不是星空，都行。
+
 ## 自己改
 
 - 全部是原生 HTML + JS，[Three.js r128](https://threejs.org/)（CDN）。改完刷新就生效。
 - 颜色、粒子数量、树的高度都在文件开头附近的常量里，注释是中文的。
-- 部署到 GitHub Pages、Cloudflare Pages 之类的静态托管都可以。照片版可以放心公开（照片在每个访客自己的浏览器里）；记忆版公开部署时别带自己的 `stars.json`。
+- 部署到 GitHub Pages、Cloudflare Pages 之类的静态托管都可以（不收费、不商用的前提下）。照片版可以放心公开（照片在每个访客自己的浏览器里）；记忆版公开部署时别带自己的 `stars.json`。
 
 ## 致谢
 
@@ -109,6 +115,16 @@ python3 tools/ob2stars.py /path/to/buckets -o stars.json
 - 《Jingle Bells》（James Lord Pierpont，1857）早已进入公有领域，音乐盒里的摇滚编曲是用 Web Audio 现场合成的原创编排。
 - 3D：[Three.js](https://threejs.org/)；手势：[MediaPipe](https://ai.google.dev/edge/mediapipe)；字体：Cormorant Garamond（Google Fonts）。
 
-## 许可
+## 许可：可以自由玩、改、分享，**不可商用**
 
-本仓库的代码用 [MIT](LICENSE)。第三方库（Three.js、MediaPipe）各自遵守它们的许可。
+本仓库用 [PolyForm Noncommercial 1.0.0](LICENSE)（和心潮·念现在用的是同一份）。
+
+- ✅ 自己玩、送给朋友和家人、改成你们自己的版本、拿去学习研究、在非营利场合展示，都可以。
+- ✅ 转发、二次分享时请保留 `LICENSE` 里那行 `Required Notice`。
+- ❌ 不能拿去赚钱：不能卖、不能打包成付费产品或付费服务、不能做成收费教程或代做生意。
+
+开源是为了分享。我们把它放出来，是想让更多人能看见自己的记忆，不是给人拿去换钱的。真有商用的想法，先在 Issues 里找我们聊。
+
+> 最早那一次提交（`108d97e`）用的是 MIT；从这次更新起改为 PolyForm Noncommercial 1.0.0。
+>
+> 第三方库（Three.js、MediaPipe）各自遵守它们的许可。
