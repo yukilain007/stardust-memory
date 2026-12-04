@@ -75,6 +75,15 @@ html.replay #rpSkip{display:block}
 #toast{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
 #toast.show{opacity:1}
 @media (max-width:600px){button.b{font-size:12px;padding:7px 11px}}
+/* 减弱动态效果（系统里开了「减少动态效果」）：照片不弹出、不翻转，改成柔和淡入，正反面慢慢交叠 */
+@media (prefers-reduced-motion:reduce){
+  #card{animation:fadeIn .7s ease-out;transform:none!important;transition:none}
+  @keyframes fadeIn{from{opacity:0}}
+  .face{transition:opacity .7s ease}
+  .back{transform:none;opacity:0;pointer-events:none}
+  #card.flip .front{opacity:0;pointer-events:none}
+  #card.flip .back{opacity:1;pointer-events:auto}
+}
 </style>
 </head>
 <body>
@@ -136,7 +145,10 @@ const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x050302);
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x050302,.028);
 const cam=new THREE.PerspectiveCamera(42,1,.1,200);cam.position.set(0,1.2,22);
-const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.enablePan=false;ctl.minDistance=8;ctl.maxDistance=34;ctl.target.set(0,1.3,0);ctl.autoRotate=true;ctl.autoRotateSpeed=.55;
+// 减弱动态效果：系统开了「减少动态效果」时，闪烁、飘动、自转、流星都放慢到约三分之一，形态切换慢慢过渡；不是直接全关
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)');let MS=RMQ.matches?.35:1;
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.enablePan=false;ctl.minDistance=8;ctl.maxDistance=34;ctl.target.set(0,1.3,0);ctl.autoRotate=true;ctl.autoRotateSpeed=.55*MS;
+{const f=e=>{const k=e.matches?.35:1;ctl.autoRotateSpeed*=k/MS;MS=k};RMQ.addEventListener?RMQ.addEventListener('change',f):RMQ.addListener(f)}
 function fit(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?62:40;cam.updateProjectionMatrix()}
 addEventListener('resize',fit);fit();
 // 12-04 极光：几条会飘的光帘，底边亮绿、往上褪成紫粉，竖向有细光柱；加法混合，压在所有东西下面
@@ -568,7 +580,7 @@ function startReplay(){
   RP.d0=d0;RP.span=span;RP.ds=ds;RP.on=true;RP.T=0;RP.st=performance.now();RP.sh0=shape;RP.ex=0;RP.exf=0;RP.formed=false;RP.restored=false;
   RP.year=new Date().getMonth()===11?new Date().getFullYear()+1:new Date().getFullYear();
   setMode('neb');cardGroup.visible=false;document.documentElement.classList.add('replay');$('#rp').classList.add('show');
-  $('#rpBig').textContent='';$('#rpS').textContent='';ctl.autoRotate=true;ctl.autoRotateSpeed=.35;fxPlan(24.6);
+  $('#rpBig').textContent='';$('#rpS').textContent='';ctl.autoRotate=true;ctl.autoRotateSpeed=.35*MS;fxPlan(24.6);
   try{localStorage.setItem('sm_replay_'+RP.year,'1')}catch(e){}
 }
 function endReplay(){
@@ -577,7 +589,7 @@ function endReplay(){
   cardGroup.visible=showPhotos&&cards.length>0;setMode('neb');
 }
 function replayTick(t,dt){
-  const T=RP.T=(performance.now()-RP.st)/1000,e=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  const T=RP.T=(performance.now()-RP.st)/1000*(MS<1?.6:1),e=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
   shapeT=1;shape=RP.sh0+(1-RP.sh0)*e(T/1.8);U.uShape.value=shape;
   if(T>22.6&&T<31.5){ctl.autoRotate=false;ctl.target.lerp(_ft,Math.min(1,dt*2.5));cam.position.lerp(_fc,Math.min(1,dt*2.2))}
   // 星尘背景先暗下去，让记忆的星星一颗颗亮
@@ -605,7 +617,7 @@ let target=0,mix=0,showPhotos=true;
 let shape=1,shapeT=1;
 function setMode(m){target=m==='dust'?1:0;if(m!=='dust')shapeT=m==='neb'?1:0;
   $('#bNeb').classList.toggle('on',m==='neb');$('#bTree').classList.toggle('on',m==='tree');$('#bDust').classList.toggle('on',m==='dust');
-  $('#mode').textContent=m==='dust'?'STARDUST MODE':m==='neb'?'ORION NEBULA · M42':'TREE MODE';ctl.autoRotateSpeed=m==='dust'?.18:m==='neb'?.25:.55;
+  $('#mode').textContent=m==='dust'?'STARDUST MODE':m==='neb'?'ORION NEBULA · M42':'TREE MODE';ctl.autoRotateSpeed=(m==='dust'?.18:m==='neb'?.25:.55)*MS;
   $('#h1').innerHTML=m==='tree'?'Stardust <em>Christmas</em>':m==='neb'?'Orion <em>Memory</em>':'Scattered <em>Light</em>'}
 $('#bNeb').onclick=()=>setMode('neb');$('#bTree').onclick=()=>setMode('tree');$('#bDust').onclick=()=>setMode('dust');
 const isDec=new Date().getMonth()===11;shape=shapeT=isDec?0:1;U.uShape.value=shape;setMode(isDec?'tree':'neb');
@@ -658,10 +670,10 @@ $('#mMusic').onclick=()=>$('#mfile').click();
 $('#mfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;setMusic(false);userAudio=new Audio(URL.createObjectURL(f));userAudio.loop=true;setMusic(true);toast('换成你的音乐了（刷新后回到音乐盒）')};
 
 // ---------- 动画 ----------
-const clock=new THREE.Clock();
-function loop(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
-  mix+=(target-mix)*Math.min(1,dt*1.1);U.uMix.value=mix;U.uTime.value=t;
-  shape+=(shapeT-shape)*Math.min(1,dt*.9);U.uShape.value=shape;
+const clock=new THREE.Clock();let tm=0;   // tm：画面里的时间，减弱动态效果时走得慢
+function loop(){const dt=Math.min(clock.getDelta(),.05),TS=MS<1?.45:1,t=(tm+=dt*MS);
+  mix+=(target-mix)*Math.min(1,dt*1.1*TS);U.uMix.value=mix;U.uTime.value=t;
+  shape+=(shapeT-shape)*Math.min(1,dt*.9*TS);U.uShape.value=shape;
   if(RP.on)replayTick(t,dt);
   star.material.opacity=(1-mix*.85)*(1-shape);gas.forEach(sp=>{sp.material.opacity=U.uFade.value*shape*(1-mix)*sp.userData.k*(.85+.15*Math.sin(t*.4+sp.userData.p))});trap.forEach((sp,i)=>{sp.material.opacity=shape*(1-mix)*sp.userData.k;sp.scale.setScalar(.9+.12*Math.sin(t*1.6+i*1.7))});
   gifts.visible=shape<.97;gifts.scale.setScalar(1-shape*.99);star.scale.setScalar(2.1+Math.sin(t*2)*.12);
